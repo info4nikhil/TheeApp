@@ -1,119 +1,100 @@
 <!DOCTYPE html>
-<html lang="ml">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TheeApp 🔥</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#0f0c29;color:#fff}
-.box{max-width:480px;margin:auto;padding:20px;min-height:100vh}
-.logo{font-size:42px;font-weight:900;text-align:center;margin:30px 0 5px}
-.sub{text-align:center;opacity:.8;margin-bottom:25px}
-button{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:700;margin:8px 0;cursor:pointer}
-.google{background:#fff;color:#111;border:3px solid #ffcc00}
-.emailbtn{background:#6a11cb;color:#fff}.guest{background:#222;color:#fff;border:1px solid #555}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;margin:6px 0;font-size:16px}
-.icons{display:flex;gap:10px;justify-content:center;font-size:32px;margin:12px}
-.icons span{cursor:pointer;padding:8px;border-radius:50%}.icons span.sel{background:#ffcc00}
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:linear-gradient(160deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh}
+.box{max-width:480px;margin:auto;padding:18px}
+.logo{font-size:44px;font-weight:900;text-align:center;margin:24px 0 4px;background:linear-gradient(90deg,#ff512f,#dd2476,#ffcc00);-webkit-background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.85;margin-bottom:20px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:16px;backdrop-filter:blur(8px)}
+button{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:700;margin:7px 0;cursor:pointer}
+.google{background:#fff;color:#111;border:3px solid #ffcc00}.emailbtn{background:linear-gradient(90deg,#6a11cb,#2575fc);color:#fff}
+.guest{background:#222;color:#fff;border:1px solid #555}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #555;margin:6px 0;font-size:16px;background:#fff;color:#111}
+.icons{display:flex;gap:8px;justify-content:center;font-size:30px;margin:10px;flex-wrap:wrap}
+.icons span{cursor:pointer;padding:7px;border-radius:50%}.icons span.sel{background:#ffcc00}
 #app{display:none}.top{display:flex;justify-content:space-between;align-items:center}
-#msgs{height:55vh;overflow:auto;background:#1a1735;border-radius:16px;padding:12px;margin:12px 0}
-.msg{background:#6a11cb;padding:10px 13px;border-radius:16px;margin:8px 0;max-width:85%}
-.msg small{opacity:.75;display:block}.row{display:flex;gap:8px}.row input{flex:1}.row button{width:90px}
-.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:11px 2px;font-size:13px;background:#222;color:#fff}
-#err{color:#ffcc00;text-align:center;min-height:22px}
-</style>
-</head>
-<body>
-<div class="box">
-  <div id="login">
-    <div class="logo">🔥 TheeApp</div>
-    <div class="sub">Chat that spreads like fire<br>🎄 Christmas 2027 Edition</div>
-    <div id="err"></div>
-    <button class="google" onclick="googleLogin()">⭐ Google വെച്ച് ലോഗിൻ ചെയ്യൂ<br><small>Recommended</small></button>
-    <hr>
-    <input id="name" placeholder="നിന്റെ പേര്">
-    <div class="icons" id="icons"></div>
-    <input id="email" type="email" placeholder="Email">
-    <input id="pass" type="password" placeholder="Password">
-    <button class="emailbtn" onclick="emailLogin()">Email / Password Login</button>
-    <button class="emailbtn" onclick="emailRegister()">പുതിയ അക്കൗണ്ട് ഉണ്ടാക്കൂ</button>
-    <button class="guest" onclick="forgot()">Forgot Password?</button>
-    <button class="guest" onclick="guestLogin()">Guest ആയി കയറൂ</button>
-  </div>
-  <div id="app">
-    <div class="top"><h2>🔥 TheeApp</h2><button style="width:90px" onclick="logout()">Logout</button></div>
-    <div id="who"></div>
-    <div class="tabs">
-      <button>💬 Chats</button><button onclick="alert('Story ഉടൻ വരും')">⭕ Stories</button>
-      <button onclick="alert('🎄 Merry Christmas 2027!')">🎁 Wishes</button><button onclick="alert('Profile')">👤 Profile</button>
-    </div>
-    <div id="msgs"></div>
-    <div class="row"><input id="text" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div>
-  </div>
-</div>
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#ffcc00;display:inline-flex;align-items:center;justify-content:center;font-size:28px;vertical-align:middle}
+.stories{display:flex;gap:12px;overflow:auto;padding:10px 2px}.story{text-align:center;font-size:12px;min-width:62px}
+.story .avatar{border:3px solid #dd2476}
+#msgs{height:48vh;overflow:auto;background:rgba(0,0,0,.25);border-radius:18px;padding:12px;margin:10px 0}
+.msg{background:linear-gradient(90deg,#6a11cb,#2575fc);padding:10px 13px;border-radius:18px 18px 18px 4px;margin:8px 0;max-width:85%}
+.msg small{opacity:.8;display:block}.row{display:flex;gap:8px}.row input{flex:1}.row button{width:90px;background:#dd2476;color:#fff}
+.tabs{position:sticky;bottom:0;display:flex;gap:6px;background:rgba(15,12,41,.95);padding:8px 0}
+.tabs button{flex:1;padding:11px 2px;font-size:13px;background:#222;color:#fff}.tabs button.on{background:#dd2476}
+.page{display:none}.page.on{display:block}#err{color:#ffcc00;text-align:center;min-height:22px}
+label.file{display:block;text-align:center;background:#ffcc00;color:#111;padding:14px;border-radius:14px;font-weight:800;margin:8px 0;cursor:pointer}
+</style></head><body><div class="box">
+<div id="login"><div class="logo">🔥 TheeApp</div><div class="sub">Chat that spreads like fire<br>🎄 Christmas 2027 • 🎆 New Year Edition</div>
+<div class="card"><div id="err"></div>
+<button class="google" onclick="googleLogin()">⭐ Google വെച്ച് ലോഗിൻ ചെയ്യൂ<br><small>Recommended</small></button><hr>
+<input id="name" placeholder="നിന്റെ പേര്"><div class="icons" id="icons"></div>
+<input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
+<button class="emailbtn" onclick="emailLogin()">Email / Password Login</button>
+<button class="emailbtn" onclick="emailRegister()">പുതിയ അക്കൗണ്ട് ഉണ്ടാക്കൂ</button>
+<button class="guest" onclick="forgot()">Forgot Password?</button>
+<button class="guest" onclick="guestLogin()">Guest ആയി കയറൂ</button></div></div>
+
+<div id="app">
+<div class="top"><h2>🔥 TheeApp</h2><button style="width:90px" onclick="logout()">Logout</button></div>
+<div id="who"></div>
+<div class="stories" id="stories"></div>
+
+<div id="page-chats" class="page on"><div id="msgs"></div>
+<div class="row"><input id="text" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div></div>
+
+<div id="page-stories" class="page"><div class="card"><h3>⭕ Stories</h3><input id="storyText" placeholder="സ്റ്റോറി എഴുതൂ..."><button class="emailbtn" onclick="addStory()">Story ഇടൂ</button><div id="storyList"></div></div></div>
+
+<div id="page-wishes" class="page"><div class="card"><h3>🎄 Christmas Wish</h3><input id="wishText" placeholder="വിഷ് എഴുതൂ..."><button class="emailbtn" onclick="addWish()">Wish അയക്കൂ</button>
+<h3>🎅 Secret Santa</h3><button class="guest" onclick="alert('🎅 നിന്റെ Secret Santa ഗിഫ്റ്റ് റെഡി ആകുന്നു!')">Secret Santa നോക്കൂ</button>
+<h3>🔥 Fire Streak</h3><p>ഇന്നത്തെ സ്ട്രീക്ക്: <b id="streak">1 🔥</b></p><div id="wishList"></div></div></div>
+
+<div id="page-profile" class="page"><div class="card" style="text-align:center">
+<h3>👤 Profile</h3><div id="profilePic"></div>
+<label class="file">📷 പ്രൊഫൈൽ പിക്ചർ മാറ്റൂ<input id="picFile" type="file" accept="image/*" hidden onchange="changePic(event)"></label>
+<p>അല്ലെങ്കിൽ ഐക്കൺ തിരഞ്ഞെടുക്കൂ</p><div class="icons" id="icons2"></div>
+<input id="pname" placeholder="പേര്"><input id="bio" placeholder="Bio"><input id="mood" placeholder="Mood 😊">
+<button class="emailbtn" onclick="saveProfile()">Profile Save ചെയ്യൂ</button><div id="perr"></div>
+</div></div>
+
+<div class="tabs">
+<button class="on" onclick="showPage('chats',this)">💬 Chats</button>
+<button onclick="showPage('stories',this)">⭕ Stories</button>
+<button onclick="showPage('wishes',this)">🎁 Wishes</button>
+<button onclick="showPage('profile',this)">👤 Profile</button>
+</div></div></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",
-  authDomain: "theeapp-new.firebaseapp.com",
-  projectId: "theeapp-new",
-  storageBucket: "theeapp-new.firebasestorage.app",
-  messagingSenderId: "952625034710",
-  appId: "1:952625034710:web:6b291d1513cc6165966077",
-  measurementId: "G-NVYXFDVQ89"
-};
-const app = initializeApp(firebaseConfig);
-try { getAnalytics(app); } catch(e) {}
-const auth = getAuth(app);
-const db = getFirestore(app);
-let me = { name:"Guest", icon:"🔥", uid:"guest" };
-let icon = "🔥";
-const iconList = ["🔥","😎","🦁","🐼","🦊","⭐"];
-document.getElementById("icons").innerHTML = iconList.map(i=>`<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("");
-window.pickIcon = (el,i)=>{ icon=i; document.querySelectorAll(".icons span").forEach(s=>s.classList.remove("sel")); el.classList.add("sel"); };
-const err = m => document.getElementById("err").textContent = m;
-function enter(user){
-  me = user;
-  document.getElementById("login").style.display="none";
-  document.getElementById("app").style.display="block";
-  document.getElementById("who").textContent = `${me.icon||"🔥"} ${me.name}`;
-  listen();
-  if(me.uid && me.uid!=="guest"){ setDoc(doc(db,"users",me.uid),{name:me.name,icon:me.icon||icon,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{}); }
-}
-window.googleLogin = async () => {
-  err("Google തുറക്കുന്നു...");
-  try {
-    const r = await signInWithPopup(auth, new GoogleAuthProvider());
-    enter({name:r.user.displayName||"User", icon:"🔥", uid:r.user.uid});
-  } catch(e) {
-    err(e.code + " - Guest ആയി കയറാം");
-    if(e.code==="auth/popup-blocked") signInWithRedirect(auth, new GoogleAuthProvider());
-  }
-};
-getRedirectResult(auth).then(r=>{ if(r && r.user) enter({name:r.user.displayName||"User",icon:"🔥",uid:r.user.uid}); }).catch(e=>err(e.code));
-window.emailRegister = async () => { try { const r = await createUserWithEmailAndPassword(auth,email.value,pass.value); enter({name:name.value||email.value,icon,uid:r.user.uid}); } catch(e){ err(e.code); } };
-window.emailLogin = async () => { try { const r = await signInWithEmailAndPassword(auth,email.value,pass.value); enter({name:name.value||email.value,icon,uid:r.user.uid}); } catch(e){ err(e.code); } };
-window.forgot = async () => { try { await sendPasswordResetEmail(auth,email.value); err("Password reset email അയച്ചു"); } catch(e){ err(e.code); } };
-window.guestLogin = () => enter({name:name.value||"Guest",icon,uid:"guest"});
-window.logout = async () => { try{await signOut(auth)}catch(e){} location.reload(); };
-function listen(){
-  try{
-    const q = query(collection(db,"messages"), orderBy("createdAt"));
-    onSnapshot(q, snap=>{
-      msgs.innerHTML = snap.docs.map(d=>{ const m=d.data(); return `<div class="msg"><small>${m.icon||"🔥"} ${m.name||"Guest"}</small>${m.text||""}</div>`; }).join("");
-      msgs.scrollTop = msgs.scrollHeight;
-    }, e=>{});
-  }catch(e){}
-}
-window.sendMsg = async () => {
-  const t = text.value.trim(); if(!t) return;
-  text.value="";
-  msgs.innerHTML += `<div class="msg"><small>${me.icon} ${me.name}</small>${t}</div>`;
-  try{ await addDoc(collection(db,"messages"),{text:t,name:me.name,icon:me.icon,uid:me.uid,createdAt:serverTimestamp()}); }catch(e){}
-};
-</script>
-</body>
-</html>
+const firebaseConfig={apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"};
+const app=initializeApp(firebaseConfig);try{getAnalytics(app)}catch(e){}
+const auth=getAuth(app),db=getFirestore(app);
+let me={name:"Guest",icon:"🔥",uid:"guest",photo:""},icon="🔥";
+const iconList=["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"];
+const makeIcons=id=>{document.getElementById(id).innerHTML=iconList.map(i=>`<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("")};
+makeIcons("icons");makeIcons("icons2");
+window.pickIcon=(el,i)=>{icon=i;me.icon=i;me.photo="";document.querySelectorAll(".icons span").forEach(s=>s.classList.remove("sel"));el.classList.add("sel");renderWho()};
+const err=m=>document.getElementById("err").textContent=m;
+function avatarHTML(u,size=52){return u.photo?`<img class="avatar" style="width:${size}px;height:${size}px" src="${u.photo}">`:`<span class="avatar" style="width:${size}px;height:${size}px">${u.icon||"🔥"}</span>`}
+function renderWho(){document.getElementById("who").innerHTML=avatarHTML(me)+" <b>"+me.name+"</b>";document.getElementById("profilePic").innerHTML=avatarHTML(me,110);document.getElementById("pname").value=me.name;
+document.getElementById("stories").innerHTML=[me,{name:"Santa",icon:"🎅"},{name:"Thee",icon:"🔥"},{name:"Friend",icon:"😎"}].map(u=>`<div class="story">${avatarHTML(u)}<div>${u.name}</div></div>`).join("")}
+function enter(user){me={...me,...user};document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";renderWho();listen();saveUser()}
+function saveUser(){if(me.uid&&me.uid!=="guest")setDoc(doc(db,"users",me.uid),{name:me.name,icon:me.icon,photo:me.photo||"",bio:me.bio||"",mood:me.mood||"",lastSeen:serverTimestamp()},{merge:true}).catch(()=>{})}
+window.showPage=(p,btn)=>{document.querySelectorAll(".page").forEach(x=>x.classList.remove("on"));document.getElementById("page-"+p).classList.add("on");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on")};
+window.changePic=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(img,0,0,256,256);me.photo=c.toDataURL("image/jpeg",.75);renderWho();saveUser();document.getElementById("perr").textContent="✅ പ്രൊഫൈൽ പിക്ചർ മാറ്റി"};img.src=URL.createObjectURL(f)};
+window.saveProfile=()=>{me.name=document.getElementById("pname").value||me.name;me.bio=document.getElementById("bio").value;me.mood=document.getElementById("mood").value;renderWho();saveUser();document.getElementById("perr").textContent="✅ Save ചെയ്തു"};
+window.googleLogin=async()=>{err("Google തുറക്കുന്നു...");try{const r=await signInWithPopup(auth,new GoogleAuthProvider());enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}catch(e){err(e.code+" - Guest ആയി കയറാം");if(e.code==="auth/popup-blocked")signInWithRedirect(auth,new GoogleAuthProvider())}};
+getRedirectResult(auth).then(r=>{if(r&&r.user)enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}).catch(e=>err(e.code));
+window.emailRegister=async()=>{try{const r=await createUserWithEmailAndPassword(auth,email.value,pass.value);enter({name:name.value||email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
+window.emailLogin=async()=>{try{const r=await signInWithEmailAndPassword(auth,email.value,pass.value);enter({name:name.value||email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
+window.forgot=async()=>{try{await sendPasswordResetEmail(auth,email.value);err("Password reset email അയച്ചു")}catch(e){err(e.code)}};
+window.guestLogin=()=>enter({name:name.value||"Guest",icon,uid:"guest"});
+window.logout=async()=>{try{await signOut(auth)}catch(e){}location.reload()};
+function listen(){try{onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{msgs.innerHTML=s.docs.map(d=>{const m=d.data();return `<div class="msg"><small>${m.icon||"🔥"} ${m.name||"Guest"}</small>${m.text||""}</div>`}).join("");msgs.scrollTop=msgs.scrollHeight},()=>{})}catch(e){}}
+window.sendMsg=async()=>{const t=text.value.trim();if(!t)return;text.value="";msgs.innerHTML+=`<div class="msg"><small>${me.icon} ${me.name}</small>${t}</div>`;try{await addDoc(collection(db,"messages"),{text:t,name:me.name,icon:me.icon,uid:me.uid,createdAt:serverTimestamp()})}catch(e){}};
+window.addStory=async()=>{const t=storyText.value.trim();if(!t)return;storyList.innerHTML+=`<p>⭕ ${me.name}: ${t}</p>`;storyText.value="";try{await addDoc(collection(db,"thee_stories"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
+window.addWish=async()=>{const t=wishText.value.trim();if(!t)return;wishList.innerHTML+=`<p>🎄 ${me.name}: ${t}</p>`;wishText.value="";try{await addDoc(collection(db,"thee_wishes"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
+</script></body></html>
