@@ -63,7 +63,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .google span{font-size:18px;font-weight:900;line-height:1.15;text-align:left}
 .google small{font-size:12px;color:#64748b;letter-spacing:1.2px;text-transform:uppercase}
 .google:hover{transform:translateY(-2px);box-shadow:0 24px 48px rgba(0,0,0,.42),0 0 24px rgba(251,188,5,.35)}
-.google{overflow:visible}.google:after{content:'🎄';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:30px;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:sway 1.8s ease-in-out infinite}.box{padding-top:0}.hero{padding-top:0}.logo{margin-top:0;padding-top:6px}.has-user #login{display:none!important}.has-user #app{display:block!important}</style><script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script></head><body><div class="box">
+.google{overflow:visible}.google:after{content:'🎄';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:30px;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:sway 1.8s ease-in-out infinite}.box{padding-top:0}.hero{padding-top:0}.logo{margin-top:0;padding-top:6px}.has-user #login{display:none!important}.has-user #app{display:block!important}</style></head><body><div class="box">
 <div class="snow"></div><div id="login"><div class="hero"><div class="logo">🔥 TheeApp</div><div class="sub"><b>തീ പോലെ ചാറ്റ് ചെയ്യാം!</b><br>Chat that spreads like fire<br>മെസഞ്ചർ പോലെ പോലെ കൂട്ടുകാരോട് ചാറ്റ് ചെയ്യാം</div><div class="ai"><span>🤖 AI Powered</span><span>⚡ Latest 2027 Engine</span><span>🔥 Fire Chat Engine</span><span>🛡️ Secure Google Auth</span></div><div class="count"><div><b id="cd">--</b>Days</div><div><b id="ch">--</b>Hours</div><div><b id="cm">--</b>Mins</div></div></div></div>
 <div class="card"><div id="err"></div>
 <button class="google" onclick="googleLogin()"><svg class="glogo" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>ഗൂഗിൾ വഴി വേഗത്തിൽ<br>ലോഗിൻ ചെയ്യൂ<br><small>Recommended • Secure</small></span></button><hr>
@@ -106,12 +106,13 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"};
 const app=initializeApp(firebaseConfig);try{getAnalytics(app)}catch(e){}
 const auth=getAuth(app),db=getFirestore(app);
 let me={name:"Guest",icon:"🔥",uid:"guest",photo:""},icon="🔥";
+let messagesUnsubscribe=null, activeUid=null;
 const iconList=["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"];
 const makeIcons=id=>{document.getElementById(id).innerHTML=iconList.map(i=>`<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("")};
 makeIcons("icons");makeIcons("icons2");
@@ -120,25 +121,45 @@ const err=m=>document.getElementById("err").textContent=m;
 function avatarHTML(u,size=52){return u.photo?`<img class="avatar" style="width:${size}px;height:${size}px" src="${u.photo}">`:`<span class="avatar" style="width:${size}px;height:${size}px">${u.icon||"🔥"}</span>`}
 function renderWho(){document.getElementById("who").innerHTML=avatarHTML(me)+" <b>"+me.name+"</b>";document.getElementById("profilePic").innerHTML=avatarHTML(me,110);document.getElementById("pname").value=me.name;
 document.getElementById("stories").innerHTML=[me,{name:"Santa",icon:"🎅"},{name:"Thee",icon:"🔥"},{name:"Friend",icon:"😎"}].map(u=>`<div class="story">${avatarHTML(u)}<div>${u.name}</div></div>`).join("")}
-async function enter(user){me={...me,...user};try{localStorage.setItem("thee_user",JSON.stringify(me))}catch(e){}
-if(me.uid&&me.uid!=="guest"){try{const d=await getDoc(doc(db,"users",me.uid));if(d.exists()){const p=d.data();me={...me,name:p.name||me.name,icon:p.icon||me.icon,photo:p.photo||me.photo,bio:p.bio||"",mood:p.mood||""}}}catch(e){}}document.documentElement.classList.add("has-user");document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";renderWho();listen();saveUser()}
+async function enter(user){
+if(!user)return;
+me={...me,...user};
+try{localStorage.setItem("thee_user",JSON.stringify(me))}catch(e){}
+if(me.uid&&me.uid!=="guest"){try{const d=await getDoc(doc(db,"users",me.uid));if(d.exists()){const p=d.data();me={...me,name:p.name||me.name,icon:p.icon||me.icon,photo:p.photo||me.photo,bio:p.bio||"",mood:p.mood||""}}}catch(e){}}document.documentElement.classList.add("has-user");document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";
+document.getElementById("login").style.display="none";
+renderWho();
+if(activeUid!==me.uid){if(messagesUnsubscribe){messagesUnsubscribe();messagesUnsubscribe=null}activeUid=me.uid;listen()}
+saveUser()}
 function saveUser(){try{localStorage.setItem("thee_user",JSON.stringify(me))}catch(e){}if(me.uid&&me.uid!=="guest")setDoc(doc(db,"users",me.uid),{name:me.name,icon:me.icon,photo:me.photo||"",bio:me.bio||"",mood:me.mood||"",lastSeen:serverTimestamp()},{merge:true}).catch(()=>{})}
 window.showPage=(p,btn)=>{document.querySelectorAll(".page").forEach(x=>x.classList.remove("on"));document.getElementById("page-"+p).classList.add("on");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on")};
 window.changePic=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(img,0,0,256,256);me.photo=c.toDataURL("image/jpeg",.75);renderWho();saveUser();document.getElementById("perr").textContent="✅ പ്രൊഫൈൽ പിക്ചർ മാറ്റി"};img.src=URL.createObjectURL(f)};
 window.saveProfile=()=>{me.name=document.getElementById("pname").value||me.name;me.bio=document.getElementById("bio").value;me.mood=document.getElementById("mood").value;renderWho();saveUser();document.getElementById("perr").textContent="✅ Save ചെയ്തു"};
 window.googleLogin=async()=>{err("Google തുറക്കുന്നു...");try{const r=await signInWithPopup(auth,new GoogleAuthProvider());enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}catch(e){err(e.code+" - Guest ആയി കയറാം");if(e.code==="auth/popup-blocked")signInWithRedirect(auth,new GoogleAuthProvider())}};
-getRedirectResult(auth).then(r=>{if(r&&r.user)enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}).catch(e=>err(e.code));
-window.emailRegister=async()=>{try{const r=await createUserWithEmailAndPassword(auth,email.value,pass.value);enter({name:email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
-window.emailLogin=async()=>{try{const r=await signInWithEmailAndPassword(auth,email.value,pass.value);enter({name:email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
-window.forgot=async()=>{try{await sendPasswordResetEmail(auth,email.value);err("Password reset email അയച്ചു")}catch(e){err(e.code)}};
+
+window.emailRegister=async()=>{try{const r=await createUserWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("pass").value);enter({name:email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
+window.emailLogin=async()=>{try{const r=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("pass").value);enter({name:email.value,icon,uid:r.user.uid})}catch(e){err(e.code)}};
+window.forgot=async()=>{try{await sendPasswordResetEmail(auth,document.getElementById("email").value.trim());err("Password reset email അയച്ചു")}catch(e){err(e.code)}};
 window.guestLogin=()=>enter({name:"Guest",icon,uid:"guest"});
-window.logout=async()=>{try{localStorage.removeItem("thee_user")}catch(e){}try{await signOut(auth)}catch(e){}location.reload()};
-function listen(){try{onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{msgs.innerHTML=s.docs.map(d=>{const m=d.data();return `<div class="msg"><small>${m.icon||"🔥"} ${m.name||"Guest"}</small>${m.text||""}</div>`}).join("");msgs.scrollTop=msgs.scrollHeight},()=>{})}catch(e){}}
-window.sendMsg=async()=>{const t=text.value.trim();if(!t)return;text.value="";msgs.innerHTML+=`<div class="msg"><small>${me.icon} ${me.name}</small>${t}</div>`;try{await addDoc(collection(db,"messages"),{text:t,name:me.name,icon:me.icon,uid:me.uid,createdAt:serverTimestamp()})}catch(e){}};
-window.addStory=async()=>{const t=storyText.value.trim();if(!t)return;storyList.innerHTML+=`<p>⭕ ${me.name}: ${t}</p>`;storyText.value="";try{await addDoc(collection(db,"thee_stories"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
-window.addWish=async()=>{const t=wishText.value.trim();if(!t)return;wishList.innerHTML+=`<p>🎄 ${me.name}: ${t}</p>`;wishText.value="";try{await addDoc(collection(db,"thee_wishes"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
-</script><script>function tick(){var d=Math.max(0,new Date("2027-01-01T00:00:00")-new Date());cd.textContent=Math.floor(d/864e5);ch.textContent=Math.floor(d/36e5)%24;cm.textContent=Math.floor(d/6e4)%60}tick();setInterval(tick,30000)
-let autoDone=false;
-onAuthStateChanged(auth,u=>{if(!u&&!localStorage.getItem("thee_user"))document.documentElement.classList.remove("has-user");if(u&&!autoDone){autoDone=true;enter({name:u.displayName||u.email||"User",photo:u.photoURL||"",icon:"🔥",uid:u.uid})}});
-try{const saved=JSON.parse(localStorage.getItem("thee_user")||"null");if(saved&&saved.uid==="guest"&&!autoDone){autoDone=true;enter(saved)}}catch(e){}
+window.logout=async()=>{if(messagesUnsubscribe){messagesUnsubscribe();messagesUnsubscribe=null}activeUid=null;try{localStorage.removeItem("thee_user")}catch(e){}try{await signOut(auth)}catch(e){}location.reload()};
+function listen(){try{
+messagesUnsubscribe=onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{
+const list=document.getElementById("msgs");list.replaceChildren();
+s.docs.forEach(d=>{const m=d.data(),item=document.createElement("div"),meta=document.createElement("small");
+item.className="msg";meta.textContent=(m.icon||"🔥")+" "+(m.name||"Guest");item.append(meta,document.createTextNode(String(m.text||"")));list.append(item)});
+list.scrollTop=list.scrollHeight
+},e=>err("Messages ലോഡ് ചെയ്യാനായില്ല: "+(e.code||"network error")))
+}catch(e){err("Messages ലോഡ് ചെയ്യാനായില്ല")}}
+window.sendMsg=async()=>{const input=document.getElementById("text"),t=input.value.trim();if(!t)return;input.value="";try{await addDoc(collection(db,"messages"),{text:t,name:me.name,icon:me.icon,uid:me.uid,createdAt:serverTimestamp()})}catch(e){}};
+window.addStory=async()=>{const input=document.getElementById("storyText"),t=input.value.trim();if(!t)return;input.value="";try{await addDoc(collection(db,"thee_stories"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
+window.addWish=async()=>{const input=document.getElementById("wishText"),t=input.value.trim();if(!t)return;input.value="";try{await addDoc(collection(db,"thee_wishes"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
+onAuthStateChanged(auth,u=>{
+if(u){enter({name:u.displayName||u.email||"User",photo:u.photoURL||"",icon:"🔥",uid:u.uid});return}
+let saved=null;try{saved=JSON.parse(localStorage.getItem("thee_user")||"null")}catch(e){}
+if(saved&&saved.uid==="guest"){enter(saved);return}
+try{localStorage.removeItem("thee_user")}catch(e){}
+document.documentElement.classList.remove("has-user");
+document.getElementById("login").style.display="block";
+document.getElementById("app").style.display="none";
+});
+</script><script>function tick(){var d=Math.max(0,new Date("2027-01-01T00:00:00")-new Date());document.getElementById("cd").textContent=Math.floor(d/864e5);document.getElementById("ch").textContent=Math.floor(d/36e5)%24;document.getElementById("cm").textContent=Math.floor(d/6e4)%60}tick();setInterval(tick,30000)
 </script></body></html>
