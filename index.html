@@ -71,66 +71,20 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 
 <button class="guest" onclick="guestLogin()"><span class="deer">🦌</span> Guest ആയി കയറൂ</button></div><h3 style="text-align:center;margin:22px 0 4px;white-space:nowrap;font-size:clamp(17px,5.2vw,22px)">🎄 ✨ ആപ്പിലുള്ള ഫീച്ചറുകൾ ✨ 🎄</h3><div class="features"><div class="feat"><b>💬 Messenger Chat</b><small>കൂട്ടുകാരോട് സ്പീഡിൽ ചാറ്റ്</small></div><div class="feat"><b>⭕ Stories</b><small>നിമിഷങ്ങൾ ഷെയർ ചെയ്യൂ</small></div><div class="feat"><b>🎅 Secret Santa</b><small>ക്രിസ്മസ് സർപ്രൈസ്</small></div><div class="feat"><b>🔥 Fire Streak</b><small>എല്ലാ ദിവസവും തീ കത്തിക്കൂ</small></div><div class="feat"><b>📷 Profile Picture</b><small>ഫോട്ടോ മാറ്റാം</small></div><div class="feat"><b>🎄 Christmas Wish</b><small>വിഷ് അയക്കൂ</small></div></div>
 
-<div id="app">
-<div class="top"><h2>🔥 TheeApp</h2><button style="width:90px" onclick="logout()">Logout</button></div>
-<div id="who"></div>
-<div class="stories" id="stories"></div>
-
-<div id="page-chats" class="page on"><div id="msgs"></div>
-<div class="row"><input id="text" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div></div>
-
-<div id="page-stories" class="page"><div class="card"><h3>⭕ Stories</h3><input id="storyText" placeholder="സ്റ്റോറി എഴുതൂ..."><button class="emailbtn" onclick="addStory()">Story ഇടൂ</button><div id="storyList"></div></div></div>
-
-<div id="page-wishes" class="page"><div class="card"><h3>🎄 Christmas Wish</h3><input id="wishText" placeholder="വിഷ് എഴുതൂ..."><button class="emailbtn" onclick="addWish()">Wish അയക്കൂ</button>
-<h3>🎅 Secret Santa</h3><button class="guest" onclick="alert('🎅 നിന്റെ Secret Santa ഗിഫ്റ്റ് റെഡി ആകുന്നു!')">Secret Santa നോക്കൂ</button>
-<h3>🔥 Fire Streak</h3><p>ഇന്നത്തെ സ്ട്രീക്ക്: <b id="streak">1 🔥</b></p><div id="wishList"></div></div></div>
-
-<div id="page-profile" class="page"><div class="card" style="text-align:center">
-<h3>👤 Profile</h3><div id="profilePic"></div>
-<label class="file">📷 പ്രൊഫൈൽ പിക്ചർ മാറ്റൂ<input id="picFile" type="file" accept="image/*" hidden onchange="changePic(event)"></label>
-<p>അല്ലെങ്കിൽ ഐക്കൺ തിരഞ്ഞെടുക്കൂ</p><div class="icons" id="icons2"></div>
-<input id="pname" placeholder="പേര്"><input id="bio" placeholder="Bio"><input id="mood" placeholder="Mood 😊">
-<button class="emailbtn" onclick="saveProfile()">Profile Save ചെയ്യൂ</button><div id="perr"></div>
-</div></div>
-
-<div class="tabs">
-<button class="on" onclick="showPage('chats',this)">💬 Chats</button>
-<button onclick="showPage('stories',this)">⭕ Stories</button>
-<button onclick="showPage('wishes',this)">🎁 Wishes</button>
-<button onclick="showPage('profile',this)">👤 Profile</button>
-</div></div></div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"};
-const app=initializeApp(firebaseConfig);try{getAnalytics(app)}catch(e){}
-const auth=getAuth(app),db=getFirestore(app);
-let me={name:"Guest",icon:"🔥",uid:"guest",photo:""},icon="🔥";
-const iconList=["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"];
-const makeIcons=id=>{document.getElementById(id).innerHTML=iconList.map(i=>`<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("")};
-makeIcons("icons");makeIcons("icons2");
-window.pickIcon=(el,i)=>{icon=i;me.icon=i;me.photo="";document.querySelectorAll(".icons span").forEach(s=>s.classList.remove("sel"));el.classList.add("sel");renderWho()};
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
+const auth=getAuth(app);
 const err=m=>{const e=document.getElementById("err");if(e)e.textContent=m};
-function avatarHTML(u,size=52){return u.photo?`<img class="avatar" style="width:${size}px;height:${size}px" src="${u.photo}">`:`<span class="avatar" style="width:${size}px;height:${size}px">${u.icon||"🔥"}</span>`}
-function renderWho(){document.getElementById("who").innerHTML=avatarHTML(me)+" <b>"+me.name+"</b>";document.getElementById("profilePic").innerHTML=avatarHTML(me,110);document.getElementById("pname").value=me.name;
-document.getElementById("stories").innerHTML=[me,{name:"Santa",icon:"🎅"},{name:"Thee",icon:"🔥"},{name:"Friend",icon:"😎"}].map(u=>`<div class="story">${avatarHTML(u)}<div>${u.name}</div></div>`).join("")}
-async function enter(user){me={...me,...user};try{localStorage.setItem("thee_user",JSON.stringify(me))}catch(e){}
-if(me.uid&&me.uid!=="guest"){try{const d=await getDoc(doc(db,"users",me.uid));if(d.exists()){const p=d.data();me={...me,name:p.name||me.name,icon:p.icon||me.icon,photo:p.photo||me.photo,bio:p.bio||"",mood:p.mood||""}}}catch(e){}}document.documentElement.classList.add("has-user");document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";var l=document.getElementById("login");if(l)l.remove();document.querySelectorAll(".snow,.hero,.features").forEach(e=>e.remove());renderWho();listen();saveUser()}
-function saveUser(){try{localStorage.setItem("thee_user",JSON.stringify(me))}catch(e){}if(me.uid&&me.uid!=="guest")setDoc(doc(db,"users",me.uid),{name:me.name,icon:me.icon,photo:me.photo||"",bio:me.bio||"",mood:me.mood||"",lastSeen:serverTimestamp()},{merge:true}).catch(()=>{})}
-window.showPage=(p,btn)=>{document.querySelectorAll(".page").forEach(x=>x.classList.remove("on"));document.getElementById("page-"+p).classList.add("on");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));btn.classList.add("on")};
-window.changePic=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(img,0,0,256,256);me.photo=c.toDataURL("image/jpeg",.75);renderWho();saveUser();document.getElementById("perr").textContent="✅ പ്രൊഫൈൽ പിക്ചർ മാറ്റി"};img.src=URL.createObjectURL(f)};
-window.saveProfile=()=>{me.name=document.getElementById("pname").value||me.name;me.bio=document.getElementById("bio").value;me.mood=document.getElementById("mood").value;renderWho();saveUser();document.getElementById("perr").textContent="✅ Save ചെയ്തു"};
-window.googleLogin=async()=>{err("Google തുറക്കുന്നു...");try{const r=await signInWithPopup(auth,new GoogleAuthProvider());enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}catch(e){err(e.code+" - Guest ആയി കയറാം");if(e.code==="auth/popup-blocked")signInWithRedirect(auth,new GoogleAuthProvider())}};
-getRedirectResult(auth).then(r=>{if(r&&r.user)enter({name:r.user.displayName||"User",photo:r.user.photoURL||"",icon:"🔥",uid:r.user.uid})}).catch(e=>err(e.code));
-window.guestLogin=()=>enter({name:"Guest",icon,uid:"guest"});
-window.logout=async()=>{try{localStorage.removeItem("thee_user")}catch(e){}try{await signOut(auth)}catch(e){}location.reload()};
-function listen(){try{onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{msgs.innerHTML=s.docs.map(d=>{const m=d.data();return `<div class="msg"><small>${m.icon||"🔥"} ${m.name||"Guest"}</small>${esc(m.text||"")}</div>`}).join("");msgs.scrollTop=msgs.scrollHeight},()=>{})}catch(e){}}
-const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));window.sendMsg=async()=>{const t=text.value.trim();if(!t)return;text.value="";msgs.innerHTML+=`<div class="msg"><small>${me.icon} ${me.name}</small>${esc(t)}</div>`;try{await addDoc(collection(db,"messages"),{text:t,name:me.name,icon:me.icon,uid:me.uid,createdAt:serverTimestamp()})}catch(e){}};
-window.addStory=async()=>{const t=storyText.value.trim();if(!t)return;storyList.innerHTML+=`<p>⭕ ${me.name}: ${t}</p>`;storyText.value="";try{await addDoc(collection(db,"thee_stories"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
-window.addWish=async()=>{const t=wishText.value.trim();if(!t)return;wishList.innerHTML+=`<p>🎄 ${me.name}: ${t}</p>`;wishText.value="";try{await addDoc(collection(db,"thee_wishes"),{text:t,name:me.name,createdAt:serverTimestamp()})}catch(e){}};
+let icon="🔥";
+window.pickIcon=(el,i)=>{icon=i;document.querySelectorAll(".icons span").forEach(x=>x.classList.remove("sel"));el.classList.add("sel")};
+document.getElementById("icons").innerHTML=["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"].map(i=>`<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("");
+window.googleLogin=async()=>{err("Google തുറക്കുന്നു...");try{const r=await signInWithPopup(auth,new GoogleAuthProvider());err("✅ ലോഗിൻ ആയി: "+(r.user.displayName||""))}catch(e){err(e.code);if(e.code==="auth/popup-blocked")signInWithRedirect(auth,new GoogleAuthProvider())}};
+getRedirectResult(auth).then(r=>{if(r&&r.user)err("✅ ലോഗിൻ ആയി: "+(r.user.displayName||""))}).catch(e=>err(e.code));
+window.guestLogin=()=>err("✅ Guest ആയി ലോഗിൻ ആയി "+icon);
 </script><script>function tick(){if(!document.getElementById("cd"))return;var d=Math.max(0,new Date("2027-01-01T00:00:00")-new Date());cd.textContent=Math.floor(d/864e5);ch.textContent=Math.floor(d/36e5)%24;cm.textContent=Math.floor(d/6e4)%60}tick();setInterval(tick,30000)
 let autoDone=false;
 onAuthStateChanged(auth,u=>{if(!u&&!localStorage.getItem("thee_user"))document.documentElement.classList.remove("has-user");if(u&&!autoDone){autoDone=true;enter({name:u.displayName||u.email||"User",photo:u.photoURL||"",icon:"🔥",uid:u.uid})}});
