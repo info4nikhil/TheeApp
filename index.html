@@ -305,7 +305,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 <div id="callModal" class="modal">
   <div class="callbox">
     <div id="videoWrap" class="videowrap">
-      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="remoteVideo" autoplay playsinline muted></video>
       <video id="localVideo" autoplay playsinline muted></video>
     </div>
     <div id="callAvatar" class="callavatar">🔥</div>
@@ -920,7 +920,17 @@ if(_dmInput) _dmInput.addEventListener("keydown", ev => { if(ev.key === "Enter")
 // Firestore call തുടങ്ങാനും എടുക്കാനും ഉള്ള സിഗ്നലിന് മാത്രമാണ്.
 let callState = null, incomingCall = null, incomingListeningUid = null;
 const handledCalls = new Set();
-const rtcConfig = {iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+const rtcConfig = {
+  iceCandidatePoolSize: 10,
+  iceServers: [
+    {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]},
+    // ചില mobile network-കളിൽ നേരിട്ട് ബന്ധം കിട്ടില്ല; അപ്പോൾ ഈ relay വഴി
+    // ശബ്ദവും വീഡിയോയും പോകും. പിന്നീട് സ്വന്തം TURN എടുത്താൽ ഇവിടെ മാറ്റാം.
+    {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443?transport=tcp", username:"openrelayproject", credential:"openrelayproject"}
+  ]
+};
 let ringTimer = null, ringCtx = null;
 function startRing(){
   stopRing();
@@ -1017,6 +1027,7 @@ function makePeer(role, callId, localStream){
     audio.play().catch(() => {});
     if(stream.getVideoTracks().length){
       const v = $("remoteVideo");
+      v.muted = true;
       v.srcObject = stream;
       v.play().catch(() => {});
     }
@@ -1030,7 +1041,10 @@ function makePeer(role, callId, localStream){
   };
   pc.onconnectionstatechange = () => {
     if(!callState || callState.pc !== pc) return;
-    if(pc.connectionState === "connected"){ setCallStatus("🟢 സംസാരിക്കാം"); startCallTimer(); }
+    if(pc.connectionState === "connected"){
+      if(callState.timeout){ clearTimeout(callState.timeout); callState.timeout = null; }
+      setCallStatus("🟢 സംസാരിക്കാം"); startCallTimer();
+    }
     else if(pc.connectionState === "connecting") setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
     else if(pc.connectionState === "failed") setCallStatus("⚠️ ബന്ധം കിട്ടിയില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും വിളിക്കൂ.");
     else if(pc.connectionState === "disconnected") setCallStatus("⚠️ ബന്ധം മുറിഞ്ഞു...");
@@ -1100,19 +1114,23 @@ async function startCall(callType){
       if(!callState || !snap.exists()) return;
       const d = snap.data();
       if(d.answer && pc && !pc.remoteDescription){
+        if(callState.timeout){ clearTimeout(callState.timeout); callState.timeout = null; }
         try{
           await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
           await flushCandidates();
           setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
         }catch(e){}
       }
-      if(d.status === "accepted") setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+      if(d.status === "accepted"){
+        if(callState.timeout){ clearTimeout(callState.timeout); callState.timeout = null; }
+        setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+      }
       else if(d.status === "rejected") cleanupCall("❌ അവർ call എടുത്തില്ല.");
       else if(d.status === "ended") cleanupCall("📞 Call അവസാനിച്ചു.");
     }, () => {}));
     callState.unsubs.push(listenRemoteCandidates(callRef.id, "calleeCandidates"));
     callState.timeout = setTimeout(async () => {
-      if(callState && callState.id === callRef.id){
+      if(callState && callState.id === callRef.id && !callState.timer){
         try{ await updateDoc(callRef, {status:"missed", updatedAt:serverTimestamp()}); }catch(e){}
         cleanupCall("📞 മറുപടി കിട്ടിയില്ല. അവർ TheeApp തുറന്നിരിക്കുമ്പോൾ വീണ്ടും വിളിക്കൂ.");
       }
