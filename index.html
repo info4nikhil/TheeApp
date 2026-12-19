@@ -1601,6 +1601,21 @@ async function aiFetch(q){
     const wait = parseInt(r.headers.get("Retry-After") || "45", 10);
     return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. " + (isFinite(wait) && wait > 0 ? wait : 45) + " സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
   };
+  // ആദ്യം Kilo free AI (തിരക്ക് കുറവ്), പിന്നെ Pollinations
+  try{
+    const kCtrl = new AbortController();
+    const kTimer = setTimeout(() => kCtrl.abort(), 60000);
+    const kr = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json"}, signal:kCtrl.signal,
+      body: JSON.stringify({model:"kilo-auto/free", messages:msgs})
+    });
+    clearTimeout(kTimer);
+    if(kr.ok){
+      const kd = await kr.json();
+      const ka = kd && kd.choices && kd.choices[0] && kd.choices[0].message && kd.choices[0].message.content;
+      if(ka && String(ka).trim()) return String(ka).trim();
+    }
+  }catch(e){}
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 35000);
   try{
