@@ -115,6 +115,14 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .empty{text-align:center;opacity:.8;padding:22px 8px}
 .smallbtn{width:auto;padding:9px 13px;background:rgba(255,255,255,.14);color:#fff}
 
+
+.clickable{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.inboxitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:15px;padding:11px 13px;margin:8px 0;cursor:pointer;text-align:left}
+.inboxitem small{opacity:.75;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.dm-unread{background:#ffcc00;color:#111;border-radius:999px;padding:1px 8px;font-weight:900;font-size:12px}
+.profilebox{max-width:420px;width:100%;border-radius:24px;padding:24px;text-align:center;background:linear-gradient(160deg,#302b63,#24243e);border:1px solid rgba(255,255,255,.2)}
+.dmbox{max-width:480px;width:100%;border-radius:24px;padding:18px;background:linear-gradient(160deg,#302b63,#24243e);border:1px solid rgba(255,255,255,.2)}
+#dmMsgs{height:52vh;overflow:auto;background:rgba(0,0,0,.25);border-radius:18px;padding:12px;margin:10px 0;text-align:left}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -150,6 +158,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 <div id="app">
   <div id="page-chats" class="page on">
     <div class="toolrow"><input id="searchText" placeholder="🔍 മെസേജ് തിരയൂ..." oninput="renderMessages()"></div>
+    <div id="dmInbox"></div>
     <div id="msgs"></div>
     <div id="chatErr"></div>
     <div id="replyBar"><span id="replyText"></span><button onclick="cancelReply()">✕</button></div>
@@ -234,10 +243,34 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
   </div>
 </div>
 </div>
+
+<div id="profileModal" class="modal" onclick="if(event.target===this)closeProfile()">
+  <div class="profilebox">
+    <div id="otherPic"></div>
+    <h3 id="otherName" style="margin:10px 0 4px"></h3>
+    <div id="otherBio" style="opacity:.88"></div>
+    <div id="otherMood" style="opacity:.88"></div>
+    <p id="otherType" style="opacity:.75;font-size:13px"></p>
+    <button class="emailbtn" onclick="startDM()">💬 Personal message അയക്കൂ</button>
+    <button class="guest" onclick="closeProfile()">അടയ്ക്കൂ</button>
+  </div>
+</div>
+<div id="dmModal" class="modal" onclick="if(event.target===this)closeDM()">
+  <div class="dmbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <b id="dmTitle">💬 Personal message</b>
+      <button class="smallbtn" style="width:auto" onclick="closeDM()">✕ അടയ്ക്കൂ</button>
+    </div>
+    <div id="dmMsgs"></div>
+    <div id="dmErr" style="color:#ffcc00;text-align:center;min-height:22px"></div>
+    <div class="row"><input id="dmText" maxlength="500" placeholder="Personal message ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendDM()">Send</button></div>
+  </div>
+</div>
 <div id="storyModal" class="modal" onclick="if(event.target===this)closeStory()">
   <div id="storyModalBox" class="modalbox bg-fire">
     <div id="storyModalMeta"></div>
     <div id="storyModalText" class="big"></div>
+    <button class="emailbtn" onclick="openStoryProfile()">👤 Profile തുറക്കൂ</button>
     <button class="guest" onclick="closeStory()">അടയ്ക്കൂ</button>
   </div>
 </div>
@@ -249,12 +282,13 @@ window.saveProfile = window.logout = window.showPage = window.changePic = window
 window.renderMessages = window.react = window.deletePost = window.setReply = window.cancelReply =
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
+window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
 const auth = getAuth(app), db = getFirestore(app);
@@ -324,7 +358,7 @@ function renderWho(){
   $("previewName").textContent = (me.icon || "🔥") + " " + (me.name || "Guest");
   $("previewBio").textContent = me.bio || "";
   $("previewMood").textContent = me.mood ? "Mood: " + me.mood : "";
-  $("accountType").textContent = isGuest() ? "Guest account" : "Google account";
+  $("accountType").textContent = (me.anon || isGuest()) ? "Guest account" : "Google account";
   const checks = [me.name && me.name !== "Guest", !!me.photo, !!me.bio, !!me.mood, !!me.theme];
   const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
   $("profilePct").textContent = pct + "%";
@@ -351,7 +385,7 @@ window.pickStoryBg = (el, bg) => {
 };
 function saveUser(){
   try{ localStorage.setItem("thee_user", JSON.stringify(me)); }catch(e){}
-  if(!isGuest()){
+  if(me.uid && me.uid !== "guest" && !String(me.uid).startsWith("guest-")){
     setDoc(doc(db, "users", me.uid),
       {name:me.name, icon:me.icon, photo:me.photo || "", bio:me.bio || "", mood:me.mood || "", theme:me.theme || "#dd2476", lastSeen:serverTimestamp()},
       {merge:true}).catch(() => {});
@@ -369,7 +403,7 @@ async function enter(user){
   if(enteredUid === user.uid && !String(user.uid).startsWith("guest-")) return;
   me = {...me, ...user};
   enteredUid = me.uid;
-  if(!isGuest()){
+  if(me.uid && me.uid !== "guest" && !String(me.uid).startsWith("guest-")){
     try{
       const d = await getDoc(doc(db, "users", me.uid));
       if(d.exists()){
@@ -438,7 +472,20 @@ window.googleLogin = async () => {
 getRedirectResult(auth).then(r => {
   if(r && r.user) enter({name:r.user.displayName || "User", photo:r.user.photoURL || "", uid:r.user.uid});
 }).catch(() => err("Google ലോഗിൻ നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ."));
-window.guestLogin = () => enter({name:"Guest", icon, uid:guestUid()});
+
+window.guestLogin = async () => {
+  err("Guest ആയി കയറുന്നു...");
+  try{
+    const r = await signInAnonymously(auth);
+    const sv = savedGuest();
+    enter({name:(sv && sv.name) || "Guest", icon:(sv && sv.icon) || icon,
+           photo:(sv && sv.photo) || "", uid:r.user.uid, anon:true});
+  }catch(e){
+    // Firebase Console-ൽ Anonymous enable ചെയ്തിട്ടില്ലെങ്കിൽ പഴയ Guest രീതി.
+    // അപ്പോൾ public chat കിട്ടും, പക്ഷേ personal message കിട്ടില്ല.
+    enter({name:"Guest", icon, uid:guestUid(), anon:false});
+  }
+};
 window.logout = async () => {
   try{ localStorage.removeItem("thee_user"); }catch(e){}
   try{ await signOut(auth); }catch(e){}
@@ -463,7 +510,7 @@ window.react = async (type, id, emoji) => {
   const mine = allReactions.find(r => r.targetType === type && r.targetId === id && r.emoji === emoji && r.uid === me.uid);
   try{
     if(mine){
-      if(isGuest()){ alert("Guest ആയി ഇട്ട reaction മാറ്റാൻ കഴിയില്ല."); return; }
+      if(!auth.currentUser || auth.currentUser.uid !== me.uid){ alert("ഈ reaction മാറ്റാൻ കഴിയില്ല."); return; }
       await deleteDoc(doc(db, "reactions", mine.id));
     }else{
       await addDoc(collection(db, "reactions"),
@@ -477,7 +524,7 @@ window.deletePost = async (col, id) => {
   catch(e){ alert("Delete നടന്നില്ല. സ്വന്തം Google post മാത്രമേ delete ചെയ്യാൻ കഴിയൂ."); }
 };
 function deleteBtn(col, item){
-  return (!isGuest() && item.uid === me.uid)
+  return (auth.currentUser && auth.currentUser.uid === item.uid)
     ? `<button onclick="deletePost('${col}','${item.id}')">🗑 Delete</button>` : "";
 }
 
@@ -490,7 +537,7 @@ window.renderMessages = () => {
     String(m.name || "").toLowerCase().includes(q));
   box.innerHTML = list.length ? list.map(m => `
     <div class="msg ${m.uid === me.uid ? "own" : ""}">
-      <div class="meta"><span>${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
+      <div class="meta"><span class="clickable" onclick="openPostProfile('message','${m.id}')">${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
       ${m.replyTo ? `<div class="quote">↩ ${esc(m.replyTo)}</div>` : ""}
       <div>${esc(m.text || "")}</div>
       <div class="actions">${reactionHtml("message", m.id)}
@@ -514,15 +561,17 @@ function renderStories(){
   const list = allStories.filter(st => { const d = tsDate(st.createdAt); return !d || d.getTime() >= cutoff; });
   $("storyList").innerHTML = list.length ? list.slice().reverse().map(st => `
     <div class="storycard bg-${esc(st.bg || "fire")}" onclick="openStory('${st.id}')">
-      <small>${esc(st.icon || "⭕")} ${esc(st.name || "Guest")} · ${esc(timeAgo(st.createdAt))}</small>
+      <small><span class="clickable" onclick="event.stopPropagation();openPostProfile('story','${st.id}')">${esc(st.icon || "⭕")} ${esc(st.name || "Guest")}</span> · ${esc(timeAgo(st.createdAt))}</small>
       <b>${esc(st.text || "")}</b>
       <div class="actions" onclick="event.stopPropagation()">${reactionHtml("story", st.id)}${deleteBtn("thee_stories", st)}</div>
     </div>`).join("")
     : `<div class="empty">ഇന്ന് story ഇല്ല. ആദ്യത്തെ story ഇടൂ! ⭕</div>`;
   renderCounts();
 }
+let currentStoryId = null;
 window.openStory = id => {
   const st = allStories.find(x => x.id === id); if(!st) return;
+  currentStoryId = id;
   const box = $("storyModalBox");
   box.className = "modalbox bg-" + (st.bg || "fire");
   $("storyModalMeta").textContent = (st.icon || "⭕") + " " + (st.name || "Guest") + " · " + timeAgo(st.createdAt);
@@ -534,7 +583,7 @@ window.closeStory = () => $("storyModal").classList.remove("on");
 function renderWishes(){
   $("wishList").innerHTML = allWishes.length ? allWishes.slice().reverse().map(w => `
     <div class="wishcard">
-      <small>${esc(w.icon || "🎄")} ${esc(w.name || "Guest")} · ${esc(timeAgo(w.createdAt))}</small>
+      <small><span class="clickable" onclick="openPostProfile('wish','${w.id}')">${esc(w.icon || "🎄")} ${esc(w.name || "Guest")}</span> · ${esc(timeAgo(w.createdAt))}</small>
       <div style="font-size:17px;margin:6px 0">${esc(w.text || "")}</div>
       <div class="actions">${reactionHtml("wish", w.id)}
         <button onclick="shareWish('${w.id}')">↗ Share</button>${deleteBtn("thee_wishes", w)}
@@ -610,6 +659,20 @@ function listenAll(){
       window.renderMessages(); renderStories(); renderWishes();
     }, () => {});
   }
+  if(auth.currentUser && listening.dmUid !== me.uid){
+    if(listening.dm) listening.dm();
+    listening.dmUid = me.uid;
+    listening.dm = onSnapshot(
+      query(collection(db, "private_messages"), where("participants", "array-contains", me.uid)),
+      s => {
+        allDMs = s.docs.map(d => ({id:d.id, ...d.data()}))
+          .sort((a,b) => (tsDate(a.createdAt)?.getTime() || 0) - (tsDate(b.createdAt)?.getTime() || 0));
+        renderInbox();
+        if(dmTarget) renderDM();
+      },
+      () => { const e = $("dmInbox"); if(e) e.innerHTML = `<div class="empty">📩 Personal messages ലോഡ് ആയില്ല. പുതിയ Firestore rules Publish ചെയ്തോ എന്ന് നോക്കൂ.</div>`; }
+    );
+  }
 }
 window.sendMsg = async () => {
   const input = $("text");
@@ -643,6 +706,151 @@ window.addWish = async () => {
 [["text", () => window.sendMsg()], ["storyText", () => window.addStory()], ["wishText", () => window.addWish()]]
   .forEach(([id, fn]) => { const e = $(id); if(e) e.addEventListener("keydown", ev => { if(ev.key === "Enter") fn(); }); });
 
+
+let allDMs = [], profileTarget = null, dmTarget = null, dmConvId = "";
+function dmSeen(){
+  try{ return JSON.parse(localStorage.getItem("thee_dm_seen") || "{}"); }catch(e){ return {}; }
+}
+function markDMSeen(convId){
+  try{
+    const seen = dmSeen(); seen[convId] = Date.now();
+    localStorage.setItem("thee_dm_seen", JSON.stringify(seen));
+  }catch(e){}
+}
+function dmUnreadCount(){
+  const seen = dmSeen();
+  return allDMs.filter(m => m.senderUid !== me.uid &&
+    (tsDate(m.createdAt)?.getTime() || 0) > (seen[m.convId] || 0) &&
+    m.convId !== dmConvId).length;
+}
+const _renderBadge = renderBadge;
+renderBadge = function(){
+  const total = unread + dmUnreadCount();
+  const b = $("chatBadge");
+  b.textContent = total > 0 ? total : "";
+  b.style.display = total > 0 ? "inline-block" : "none";
+};
+window.openPostProfile = async (type, id) => {
+  const list = type === "message" ? allMessages : type === "story" ? allStories : allWishes;
+  const post = list.find(x => x.id === id); if(!post) return;
+  profileTarget = {uid:post.uid || "", name:post.name || "Guest", icon:post.icon || "🔥", photo:"", bio:"", mood:""};
+  if(profileTarget.uid && !String(profileTarget.uid).startsWith("guest-")){
+    try{
+      const d = await getDoc(doc(db, "users", profileTarget.uid));
+      if(d.exists()){
+        const p = d.data();
+        profileTarget = {...profileTarget, name:p.name || profileTarget.name,
+          icon:p.icon || profileTarget.icon, photo:p.photo || "",
+          bio:p.bio || "", mood:p.mood || ""};
+      }
+    }catch(e){}
+  }
+  $("otherPic").innerHTML = avatar(profileTarget, 110);
+  $("otherName").textContent = (profileTarget.icon || "🔥") + " " + profileTarget.name;
+  $("otherBio").textContent = profileTarget.bio || "";
+  $("otherMood").textContent = profileTarget.mood ? "Mood: " + profileTarget.mood : "";
+  $("otherType").textContent = profileTarget.uid === me.uid ? "ഇത് നിങ്ങളുടെ profile ആണ്"
+    : String(profileTarget.uid).startsWith("guest-") ? "Guest user (പഴയ രീതി)"
+    : "TheeApp user";
+  $("profileModal").classList.add("on");
+};
+window.openStoryProfile = () => { closeStory(); if(currentStoryId) window.openPostProfile("story", currentStoryId); };
+window.closeProfile = () => $("profileModal").classList.remove("on");
+window.startDM = () => {
+  if(!profileTarget) return;
+  if(profileTarget.uid === me.uid){
+    closeProfile();
+    const btn = document.querySelectorAll(".tabs button")[3];
+    window.showPage("profile", btn);
+    return;
+  }
+  if(!auth.currentUser){
+    alert("Personal message അയക്കാൻ Google login ചെയ്യൂ, അല്ലെങ്കിൽ Guest ആയി വീണ്ടും കയറൂ. Firebase Console-ൽ Anonymous enable ചെയ്താൽ Guest-നും personal message കിട്ടും.");
+    return;
+  }
+  if(!profileTarget.uid || String(profileTarget.uid).startsWith("guest-")){
+    alert("ഈ user പഴയ Guest രീതിയിലാണ്. അവർ Google login ചെയ്യുകയോ Guest ആയി വീണ്ടും കയറുകയോ ചെയ്താൽ personal message അയക്കാം.");
+    return;
+  }
+  dmTarget = {...profileTarget};
+  dmConvId = [me.uid, dmTarget.uid].sort().join("_");
+  closeProfile();
+  $("dmTitle").textContent = "💬 " + (dmTarget.icon || "🔥") + " " + dmTarget.name;
+  $("dmErr").textContent = "";
+  $("dmModal").classList.add("on");
+  markDMSeen(dmConvId);
+  renderDM(); renderInbox(); renderBadge();
+  $("dmText").focus();
+};
+window.closeDM = () => {
+  $("dmModal").classList.remove("on");
+  dmTarget = null; dmConvId = "";
+  renderInbox(); renderBadge();
+};
+function renderDM(){
+  const box = $("dmMsgs"); if(!box || !dmConvId) return;
+  const list = allDMs.filter(m => m.convId === dmConvId);
+  box.innerHTML = list.length ? list.map(m => `
+    <div class="msg ${m.senderUid === me.uid ? "own" : ""}">
+      <div class="meta"><span>${esc(m.senderIcon || "🔥")} ${esc(m.senderName || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
+      <div>${esc(m.text || "")}</div>
+      ${auth.currentUser && auth.currentUser.uid === m.senderUid
+        ? `<div class="actions"><button onclick="deletePost('private_messages','${m.id}')">🗑 Delete</button></div>` : ""}
+    </div>`).join("")
+    : `<div class="empty">ഇതുവരെ personal message ഇല്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 💬</div>`;
+  box.scrollTop = box.scrollHeight;
+  markDMSeen(dmConvId);
+}
+window.sendDM = async () => {
+  if(!dmTarget || !auth.currentUser) return;
+  const input = $("dmText");
+  const t = input.value.trim().slice(0,500); if(!t) return;
+  input.value = ""; $("dmErr").textContent = "";
+  try{
+    await addDoc(collection(db, "private_messages"), {
+      convId: dmConvId,
+      participants: [me.uid, dmTarget.uid].sort(),
+      senderUid: me.uid, senderName: me.name, senderIcon: me.icon,
+      toUid: dmTarget.uid, toName: dmTarget.name,
+      text: t, createdAt: serverTimestamp()
+    });
+  }catch(e){
+    input.value = t;
+    $("dmErr").textContent = "Message പോയില്ല. പുതിയ Firestore rules Publish ചെയ്തോ എന്ന് നോക്കൂ.";
+  }
+};
+function renderInbox(){
+  const box = $("dmInbox"); if(!box) return;
+  if(!auth.currentUser){ box.innerHTML = ""; return; }
+  const byConv = {};
+  allDMs.forEach(m => { byConv[m.convId] = m; });
+  const convs = Object.values(byConv).sort((a,b) =>
+    (tsDate(b.createdAt)?.getTime() || 0) - (tsDate(a.createdAt)?.getTime() || 0));
+  if(!convs.length){
+    box.innerHTML = `<div class="empty" style="padding:10px">📩 Personal message അയക്കാൻ, ഏതെങ്കിലും user-ന്റെ പേരിൽ അമർത്തി profile തുറക്കൂ.</div>`;
+    return;
+  }
+  const seen = dmSeen();
+  box.innerHTML = `<h3 style="margin:10px 0 4px">📩 Personal messages</h3>` + convs.map(m => {
+    const otherUid = m.senderUid === me.uid ? m.toUid : m.senderUid;
+    const otherName = m.senderUid === me.uid ? (m.toName || "User") : (m.senderName || "User");
+    const otherIcon = m.senderUid === me.uid ? "👤" : (m.senderIcon || "👤");
+    const n = allDMs.filter(x => x.convId === m.convId && x.senderUid !== me.uid &&
+      (tsDate(x.createdAt)?.getTime() || 0) > (seen[m.convId] || 0)).length;
+    return `<div class="inboxitem" onclick="openDMWith('${esc(otherUid)}','${esc(otherName).replace(/'/g,"")}','${esc(otherIcon)}')">
+      <div><b>${esc(otherIcon)} ${esc(otherName)}</b><small>${esc(m.text || "")}</small></div>
+      <div>${n ? `<span class="dm-unread">${n}</span>` : ""}<small>${esc(timeAgo(m.createdAt))}</small></div>
+    </div>`;
+  }).join("");
+  renderBadge();
+}
+window.openDMWith = (uid, name, icon) => {
+  profileTarget = {uid, name, icon:icon || "👤", photo:"", bio:"", mood:""};
+  window.startDM();
+};
+const _dmInput = $("dmText");
+if(_dmInput) _dmInput.addEventListener("keydown", ev => { if(ev.key === "Enter") window.sendDM(); });
+
 function tick(){
   const cd = $("cd"), ch = $("ch"), cm = $("cm");
   if(!cd || !ch || !cm) return;
@@ -657,12 +865,17 @@ applyTheme(me.theme);
 function savedGuest(){
   try{
     const sv = JSON.parse(localStorage.getItem("thee_user") || "null");
-    return (sv && (sv.uid === "guest" || String(sv.uid).startsWith("guest-"))) ? sv : null;
+    return (sv && (sv.anon || sv.uid === "guest" || String(sv.uid).startsWith("guest-"))) ? sv : null;
   }catch(e){ return null; }
 }
 onAuthStateChanged(auth, u => {
-  if(u){
-    enter({name:u.displayName || u.email || "User", photo:u.photoURL || "", uid:u.uid});
+  if(u && u.isAnonymous){
+    const sv = savedGuest();
+    enter({name:(sv && sv.name) || "Guest", icon:(sv && sv.icon) || "🔥",
+           photo:(sv && sv.photo) || "", bio:(sv && sv.bio) || "", mood:(sv && sv.mood) || "",
+           uid:u.uid, anon:true});
+  }else if(u){
+    enter({name:u.displayName || u.email || "User", photo:u.photoURL || "", uid:u.uid, anon:false});
   }else if(!enteredUid){
     const sv = savedGuest();
     if(sv) enter(sv);
