@@ -151,6 +151,11 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .aimsg.ai{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-bottom-left-radius:5px}
 .aihead{display:flex;align-items:center;gap:12px;text-align:left}
 .aiavatar{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:linear-gradient(145deg,#7c3aed,#dd2476);flex:none}
+
+#aiModes button.sel{background:linear-gradient(90deg,#ff512f,#dd2476);border-color:#fff}
+.aiactions{margin-top:7px;display:flex;gap:6px}
+.aiactions button{width:auto;padding:4px 10px;margin:0;font-size:12px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.aimsg img{width:100%;border-radius:13px;margin-top:6px}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -173,12 +178,10 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
   </div>
   <h3 style="text-align:center;margin:22px 0 4px;white-space:nowrap;font-size:clamp(17px,5.2vw,22px)">🎄 ✨ ആപ്പിലുള്ള ഫീച്ചറുകൾ ✨ 🎄</h3>
   <div class="features">
-    <div class="feat"><b>💬 Messenger Chat</b><small>കൂട്ടുകാരോട് സ്പീഡിൽ ചാറ്റ്</small></div>
+    <div class="feat"><b>💬 Thee Chat</b><small>കൂട്ടുകാരോട് സ്പീഡിൽ ചാറ്റ്</small></div>
     <div class="feat"><b>⭕ Stories</b><small>നിമിഷങ്ങൾ ഷെയർ ചെയ്യൂ</small></div>
-    <div class="feat"><b>🎅 Secret Santa</b><small>ക്രിസ്മസ് സർപ്രൈസ്</small></div>
-    <div class="feat"><b>🔥 Fire Streak</b><small>എല്ലാ ദിവസവും തീ കത്തിക്കൂ</small></div>
-    <div class="feat"><b>📷 Profile Picture</b><small>ഫോട്ടോ മാറ്റാം</small></div>
-    <div class="feat"><b>🎄 Christmas Wish</b><small>വിഷ് അയക്കൂ</small></div>
+    <div class="feat"><b>💌 Personal Message</b><small>രഹസ്യമായി മെസേജ് അയക്കാം</small></div>
+    <div class="feat"><b>📞 Voice Call</b><small>കൂട്ടുകാരോട് സംസാരിക്കാം</small></div>
     <div class="feat"><b>🤖 TheeApp AI</b><small>ചോദിച്ചാൽ ഉത്തരം പറയും</small></div>
     <div class="feat"><b>📹 Video Call</b><small>കൂട്ടുകാരെ കണ്ട് സംസാരിക്കാം</small></div>
   </div>
@@ -211,26 +214,6 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div id="storyList" class="storygrid"></div>
   </div></div>
 
-  <div id="page-wishes" class="page"><div class="card">
-    <h3>🎄 Christmas Wish</h3>
-    <p id="xmasCount" style="text-align:center;font-weight:800"></p>
-    <div class="chips">
-      <button onclick="fillWish('🎄 എല്ലാവർക്കും സന്തോഷകരമായ ക്രിസ്മസ് ആശംസകൾ!')">🎄 ക്രിസ്മസ് ആശംസ</button>
-      <button onclick="fillWish('🎅 ഈ ക്രിസ്മസ് നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും സമാധാനവും നിറയ്ക്കട്ടെ!')">🎅 സമാധാനം</button>
-      <button onclick="fillWish('✨ പുതുവർഷം എല്ലാവർക്കും നന്മകൾ നിറഞ്ഞതാകട്ടെ!')">✨ പുതുവർഷം</button>
-      <button onclick="fillWish('🔥 TheeApp കൂട്ടുകാർക്ക് ഒരായിരം ക്രിസ്മസ് ആശംസകൾ!')">🔥 TheeApp</button>
-    </div>
-    <input id="wishText" maxlength="500" placeholder="വിഷ് എഴുതൂ...">
-    <button class="emailbtn" onclick="addWish()">Wish അയക്കൂ</button>
-    <h3>🎅 Secret Santa</h3>
-    <button class="guest" onclick="secretSanta()">🎁 Gift idea എടുക്കൂ</button>
-    <p id="santaGift" style="text-align:center;font-weight:800"></p>
-    <h3>🔥 Fire Streak</h3>
-    <p style="text-align:center">ഇന്നത്തെ സ്ട്രീക്ക്: <b id="streakCount">0 🔥</b></p>
-    <button class="emailbtn" onclick="checkInStreak()">🔥 ഇന്ന് check-in ചെയ്യൂ</button>
-    <p id="streakMsg" style="text-align:center"></p>
-    <div id="wishList"></div>
-  </div></div>
 
   <div id="page-profile" class="page"><div class="card" style="text-align:center">
     <h3>👤 Profile</h3>
@@ -240,10 +223,9 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div id="previewMood" style="opacity:.85"></div>
     <p id="accountType" style="opacity:.8;font-size:13px"></p>
     <div style="text-align:left"><small>Profile പൂർത്തിയായത്: <b id="profilePct">0%</b></small><div class="progress"><div id="profileBar"></div></div></div>
-    <div class="statgrid">
+    <div class="statgrid" style="grid-template-columns:1fr 1fr">
       <div class="stat"><b id="myMsgs">0</b><small>💬 Messages</small></div>
       <div class="stat"><b id="myStories">0</b><small>⭕ Stories</small></div>
-      <div class="stat"><b id="myWishes">0</b><small>🎁 Wishes</small></div>
     </div>
     <label class="file">📷 പ്രൊഫൈൽ പിക്ചർ മാറ്റൂ<input id="picFile" type="file" accept="image/*" hidden onchange="changePic(event)"></label>
     <button class="smallbtn" onclick="removePic()">ഫോട്ടോ ഒഴിവാക്കൂ</button>
@@ -271,20 +253,32 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div class="aihead">
       <div class="aiavatar">🤖</div>
       <div><h3 style="margin:0">TheeApp AI</h3>
-      <small style="opacity:.85">ചോദ്യം ചോദിക്കൂ, മലയാളത്തിലും English-ലും ഉത്തരം പറയും 🔥</small></div>
+      <small style="opacity:.85">ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം — എല്ലാം ചെയ്യാം 🔥</small></div>
+    </div>
+    <div class="chips" id="aiModes">
+      <button onclick="setAiMode('chat',this)">💬 ചോദ്യം</button>
+      <button onclick="setAiMode('write',this)">✍️ എഴുത്ത്</button>
+      <button onclick="setAiMode('study',this)">📚 പഠനം</button>
+      <button onclick="setAiMode('story',this)">📖 കഥ/തമാശ</button>
+      <button onclick="setAiMode('translate',this)">🌐 വിവർത്തനം</button>
+      <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
+      <button onclick="setAiMode('advice',this)">💡 ഉപദേശം</button>
     </div>
     <div class="chips">
       <button onclick="askAiChip('TheeApp-ൽ എന്തൊക്കെ features ഉണ്ട്?')">🔥 Features</button>
-      <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ക്രിസ്മസ് ആശംസ</button>
+      <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ആശംസ</button>
       <button onclick="askAiChip('ഒരു തമാശ പറയൂ')">😂 തമാശ</button>
-      <button onclick="askAiChip('ഇന്ന് തീയതി എത്രയാണ്?')">📅 തീയതി</button>
+      <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: ക്രിസ്മസ് ട്രീക്ക് അടുത്ത് തീ ലോഗോ ഉള്ള ഫോൺ')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
+      <button onclick="askAiChip('ഒരു ശക്തമായ password ഉണ്ടാക്കി തരൂ')">🔐 Password</button>
+      <button onclick="askAiChip('നാണയം എറിയൂ')">🪙 നാണയം</button>
     </div>
     <div id="aiMsgs"></div>
     <div style="display:flex;gap:8px">
       <input id="aiInput" placeholder="TheeApp AI-യോട് ചോദിക്കൂ..." style="flex:1" onkeydown="if(event.key==='Enter')askAi()">
+      <button class="guest" style="width:auto;margin:0" onclick="aiVoice()" title="ശബ്ദം കൊണ്ട് ചോദിക്കൂ">🎤</button>
       <button class="emailbtn" style="width:auto;margin:0" onclick="askAi()">➤</button>
     </div>
-    <button class="guest" onclick="clearAi()">🧹 AI chat clear ചെയ്യൂ</button>
+    <div style="display:flex;gap:8px"><button class="guest" style="flex:1" onclick="copyAiChat()">📋 Chat copy</button><button class="guest" style="flex:1" onclick="clearAi()">🧹 Clear</button></div>
     <p style="opacity:.75;font-size:12px">AI ഉത്തരങ്ങൾ ചിലപ്പോൾ തെറ്റാം. പ്രധാന കാര്യങ്ങൾ ഉറപ്പ് വരുത്തുക. Password പോലുള്ള രഹസ്യങ്ങൾ AI-യോട് പറയരുത്.</p>
   </div></div>
 
@@ -306,7 +300,6 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
   <div class="tabs">
     <button class="on" onclick="showPage('chats',this)">💬 Chats <span id="chatBadge" class="badge-count"></span></button>
     <button onclick="showPage('stories',this)">⭕ Stories</button>
-    <button onclick="showPage('wishes',this)">🎁 Wishes</button>
     <button onclick="showPage('ai',this)">🤖 AI</button>
     <button onclick="showPage('profile',this)">👤 Profile</button>
     <button id="adminTab" style="display:none" onclick="showPage('admin',this)">👑 Admin</button>
@@ -375,7 +368,7 @@ window.renderMessages = window.react = window.deletePost = window.setReply = win
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
-window.askAi = window.askAiChip = window.clearAi =
+window.askAi = window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
 window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
@@ -464,7 +457,7 @@ function renderCounts(){
   if(!$("myMsgs")) return;
   $("myMsgs").textContent = allMessages.filter(m => m.uid === me.uid).length;
   $("myStories").textContent = allStories.filter(m => m.uid === me.uid).length;
-  $("myWishes").textContent = allWishes.filter(m => m.uid === me.uid).length;
+  
   if(window.renderAdmin) window.renderAdmin();
 }
 window.pickIcon = (el, i) => {
@@ -676,6 +669,7 @@ window.openStory = id => {
 window.closeStory = () => $("storyModal").classList.remove("on");
 
 function renderWishes(){
+  if(!$("wishList")) return;
   $("wishList").innerHTML = allWishes.length ? allWishes.slice().reverse().map(w => `
     <div class="wishcard">
       <small><span class="clickable" onclick="openPostProfile('wish','${w.id}')">${esc(w.icon || "🎄")} ${esc(w.name || "Guest")}</span> · ${esc(timeAgo(w.createdAt))}</small>
@@ -687,7 +681,7 @@ function renderWishes(){
     : `<div class="empty">ഇതുവരെ wish ഇല്ല. ആദ്യത്തെ wish അയക്കൂ! 🎄</div>`;
   renderCounts();
 }
-window.fillWish = t => { $("wishText").value = t; $("wishText").focus(); };
+window.fillWish = t => { if(!$("wishText")) return; $("wishText").value = t; $("wishText").focus(); };
 window.shareWish = async id => {
   const w = allWishes.find(x => x.id === id); if(!w) return;
   const text = (w.text || "") + "\n— " + (w.name || "Guest") + " · TheeApp 🔥";
@@ -698,9 +692,9 @@ window.shareWish = async id => {
 };
 window.secretSanta = () => {
   const gifts = ["🎧 ഒരു നല്ല headphone","📚 ഒരു Malayalam novel","🍫 chocolates box","☕ ഒരു cute mug","🌱 ഒരു ചെറിയ ചെടി","🧣 ഒരു scarf","🎨 drawing set","🍰 ഒരു cake","💡 ഒരു night lamp","📱 phone stand","🧸 ഒരു teddy bear","🎁 ഒരു surprise gift card"];
-  $("santaGift").textContent = "🎅 നിന്റെ Secret Santa gift idea: " + gifts[Math.floor(Math.random() * gifts.length)];
+  if($("santaGift")) $("santaGift").textContent = "🎅 നിന്റെ Secret Santa gift idea: " + gifts[Math.floor(Math.random() * gifts.length)];
 };
-function renderXmas(){
+function renderXmas(){ if(!$("xmasCount")) return;
   const now = new Date();
   let xmas = new Date(now.getFullYear(), 11, 25);
   if(now > new Date(now.getFullYear(), 11, 26)) xmas = new Date(now.getFullYear() + 1, 11, 25);
@@ -711,16 +705,16 @@ function streakData(){
   try{ return JSON.parse(localStorage.getItem("thee_streak") || "null") || {last:"", count:0}; }
   catch(e){ return {last:"", count:0}; }
 }
-function renderStreak(){ $("streakCount").textContent = streakData().count + " 🔥"; }
+function renderStreak(){ if(!$("streakCount")) return; $("streakCount").textContent = streakData().count + " 🔥"; }
 window.checkInStreak = () => {
   const today = new Date().toLocaleDateString("en-CA");
   const yesterday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA");
   let d = streakData();
-  if(d.last === today){ $("streakMsg").textContent = "ഇന്ന് check-in ചെയ്തിട്ടുണ്ട്. നാളെ വീണ്ടും വരൂ! 🔥"; return; }
+  if(d.last === today){ if($("streakMsg")) $("streakMsg").textContent = "ഇന്ന് check-in ചെയ്തിട്ടുണ്ട്. നാളെ വീണ്ടും വരൂ! 🔥"; return; }
   d = {last:today, count:(d.last === yesterday ? d.count + 1 : 1)};
   try{ localStorage.setItem("thee_streak", JSON.stringify(d)); }catch(e){}
   renderStreak();
-  $("streakMsg").textContent = "🔥 Streak " + d.count + " ദിവസം! തുടരൂ.";
+  if($("streakMsg")) $("streakMsg").textContent = "🔥 Streak " + d.count + " ദിവസം! തുടരൂ.";
 };
 
 function listenAll(){
@@ -858,7 +852,7 @@ window.startDM = () => {
   if(!profileTarget) return;
   if(profileTarget.uid === me.uid){
     closeProfile();
-    const btn = document.querySelectorAll(".tabs button")[4];
+    const btn = document.querySelectorAll(".tabs button")[3];
     window.showPage("profile", btn);
     return;
   }
@@ -1475,17 +1469,74 @@ try{ aiHistory = JSON.parse(localStorage.getItem("thee_ai_history") || "[]"); }c
 let aiBusy = false, aiLastAt = 0;
 
 function aiSave(){ try{ localStorage.setItem("thee_ai_history", JSON.stringify(aiHistory.slice(-40))); }catch(e){} }
+function aiFormat(t){
+  return esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/^#{1,3} (.+)$/gm, "<b>$1</b>");
+}
 function renderAi(){
   const box = $("aiMsgs"); if(!box) return;
   if(!aiHistory.length){
-    box.innerHTML = '<div class="aimsg ai">🤖 ഹായ്! ഞാൻ <b>TheeApp AI</b> ആണ്.\nഎന്ത് ചോദ്യവും ചോദിക്കൂ. മലയാളത്തിലും English-ലും ഉത്തരം പറയാം. 🔥</div>';
+    box.innerHTML = '<div class="aimsg ai">🤖 ഹായ്! ഞാൻ <b>TheeApp AI</b> ആണ്.\nചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം — എല്ലാം ചെയ്യാം. മുകളിലെ ബട്ടണുകളിൽ ഒന്ന് തിരഞ്ഞെടുത്ത് ചോദിക്കൂ 🔥</div>';
     return;
   }
-  box.innerHTML = aiHistory.map(m =>
-    '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
-    (m.role === "user" ? "" : "🤖 ") + esc(m.content) + "</div>").join("");
+  box.innerHTML = aiHistory.map((m, i) => {
+    let body = aiFormat(m.content);
+    const img = m.content.match(/^\[img\](\S+)$/);
+    if(img) body = '🎨 നിങ്ങളുടെ ചിത്രം തയ്യാറാകുന്നു...<img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" loading="lazy">';
+    const acts = m.role === "assistant"
+      ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
+        '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button></div>' : "";
+    return '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
+      (m.role === "user" ? "" : "🤖 ") + body + acts + "</div>";
+  }).join("");
   box.scrollTop = box.scrollHeight;
 }
+let aiMode = "chat";
+const AI_MODES = {
+  chat: "",
+  write: "Help the user write well: give a polished, ready-to-use text. ",
+  study: "Teach step by step in simple words, with examples, like a good teacher. ",
+  story: "Be creative: tell an interesting story or joke as asked. ",
+  translate: "Translate accurately between Malayalam and English (or the language asked). Give only the translation first, then a short note if needed. ",
+  image: "The user wants an image. ",
+  advice: "Give practical, kind advice with clear next steps. "
+};
+window.setAiMode = (mode, btn) => {
+  aiMode = mode;
+  document.querySelectorAll("#aiModes button").forEach(b => b.classList.remove("sel"));
+  if(btn) btn.classList.add("sel");
+  const names = {chat:"💬 ചോദ്യം", write:"✍️ എഴുത്ത്", study:"📚 പഠനം", story:"📖 കഥ/തമാശ", translate:"🌐 വിവർത്തനം", image:"🎨 ചിത്രം", advice:"💡 ഉപദേശം"};
+  const input = $("aiInput");
+  if(input){ input.placeholder = names[mode] + " — TheeApp AI-യോട് ചോദിക്കൂ..."; input.focus(); }
+};
+window.speakAi = i => {
+  const m = aiHistory[i]; if(!m) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m.content.replace(/\[img\]\S+/, "ചിത്രം"));
+    u.lang = /[\u0D00-\u0D7F]/.test(m.content) ? "ml-IN" : "en-IN";
+    speechSynthesis.speak(u);
+  }catch(e){ alert("ഈ ഫോണിൽ ശബ്ദം കേൾപ്പിക്കാൻ കഴിയില്ല."); }
+};
+window.copyAiMsg = async i => {
+  const m = aiHistory[i]; if(!m) return;
+  try{ await navigator.clipboard.writeText(m.content); alert("📋 Copy ചെയ്തു!"); }catch(e){}
+};
+window.copyAiChat = async () => {
+  const txt = aiHistory.map(m => (m.role === "user" ? "ഞാൻ: " : "TheeApp AI: ") + m.content).join("\n\n");
+  try{ await navigator.clipboard.writeText(txt || ""); alert("📋 AI chat copy ചെയ്തു!"); }catch(e){}
+};
+window.aiVoice = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert("ഈ browser-ൽ ശബ്ദം കൊണ്ട് ചോദിക്കാൻ കഴിയില്ല. Type ചെയ്ത് ചോദിക്കൂ."); return; }
+  const rec = new SR(); rec.lang = "ml-IN"; rec.interimResults = false;
+  rec.onresult = e => {
+    const t = e.results[0][0].transcript;
+    const input = $("aiInput"); if(input){ input.value = t; window.askAi(); }
+  };
+  rec.onerror = () => alert("ശബ്ദം കേട്ടില്ല. വീണ്ടും ശ്രമിക്കൂ.");
+  try{ rec.start(); alert("🎤 പറയൂ... കേൾക്കുന്നു"); }catch(e){}
+};
 window.clearAi = () => { aiHistory = []; aiSave(); renderAi(); };
 window.askAiChip = q => { const i = $("aiInput"); if(i) i.value = q; window.askAi(); };
 
@@ -1496,9 +1547,9 @@ function aiLocal(q){
   if(low.includes("നീ ആരാണ്") || low.includes("who are you") || low.includes("നിന്റെ പേര്"))
     return "ഞാൻ TheeApp AI ആണ് 🤖 TheeApp-നുള്ളിലെ നിങ്ങളുടെ AI കൂട്ടുകാരൻ. ചോദ്യങ്ങൾക്ക് ഉത്തരം പറയാനും, ആശംസകൾ എഴുതാനും, തമാശ പറയാനും ഞാൻ സഹായിക്കും.";
   if(low.includes("features") || low.includes("ഫീച്ചറ"))
-    return "TheeApp-ലെ features 🔥\n💬 Messenger Chat\n⭕ Stories\n🎁 Wishes\n💌 Personal Message\n📞 Voice Call\n📹 Video Call\n🎅 Secret Santa\n🔥 Fire Streak\n🎄 Christmas Wish\n👤 Profile Picture\n🤖 TheeApp AI\n🛡️ Secure Google Auth";
+    return "TheeApp-ലെ features 🔥\n💬 Thee Chat\n⭕ Stories\n💌 Personal Message\n📞 Voice Call\n📹 Video Call\n👤 Profile Picture\n🤖 TheeApp AI\n🛡️ Secure Google Auth";
   if(low.includes("video call") || low.includes("വീഡിയോ കോൾ") || low.includes("voice call") || low.includes("വോയ്സ്"))
-    return "Call ചെയ്യാൻ 📞📹\n1. Chats / Stories / Wishes-ൽ ഒരാളുടെ പേരിൽ അമർത്തി profile തുറക്കൂ\n2. 📞 Voice call അല്ലെങ്കിൽ 📹 Video call അമർത്തൂ\n3. രണ്ടുപേരും TheeApp തുറന്നിരിക്കണം, camera/mic permission കൊടുക്കണം.";
+    return "Call ചെയ്യാൻ 📞📹\n1. Chats / Stories-ൽ ഒരാളുടെ പേരിൽ അമർത്തി profile തുറക്കൂ\n2. 📞 Voice call അല്ലെങ്കിൽ 📹 Video call അമർത്തൂ\n3. രണ്ടുപേരും TheeApp തുറന്നിരിക്കണം, camera/mic permission കൊടുക്കണം.";
   if(low.includes("personal message") || low.includes("പേഴ്സണൽ"))
     return "Personal message അയക്കാൻ 💌\nഒരാളുടെ പേരിൽ അമർത്തി profile തുറന്ന് “💬 Personal message അയക്കൂ” അമർത്തൂ. അത് നിങ്ങൾ രണ്ടുപേർക്ക് മാത്രമേ കാണൂ.";
   if(low.includes("തീയതി") || low.includes("date") || low.includes("ഇന്ന് ഏത് ദിവസം"))
@@ -1513,6 +1564,22 @@ function aiLocal(q){
     return "🎄✨ ക്രിസ്മസ് ആശംസകൾ! ✨🎄\nസ്നേഹവും സന്തോഷവും സമാധാനവും നിറഞ്ഞ ഒരു ക്രിസ്മസ് ആശംസിക്കുന്നു. തീ പോലെ സന്തോഷം പടരട്ടെ! 🔥❤️";
   if(low.includes("തമാശ") || low.includes("joke"))
     return "😂 ടീച്ചർ: “വീട്ടിൽ തീ പിടിച്ചാൽ ആദ്യം എന്ത് ചെയ്യും?”\nകുട്ടി: “TheeApp തുറന്ന് എല്ലാവരോടും ചാറ്റ് ചെയ്യും, തീ പോലെ വാർത്ത പടരും!” 🔥";
+  if(low.includes("password") && (low.includes("ഉണ്ടാക്ക") || low.includes("make") || low.includes("generate"))){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
+    let pw = ""; const rnd = new Uint32Array(16); crypto.getRandomValues(rnd);
+    rnd.forEach(n => pw += chars[n % chars.length]);
+    return "🔐 നിങ്ങളുടെ പുതിയ password:\n" + pw + "\nഇത് സുരക്ഷിതമായി സൂക്ഷിക്കൂ, ആരോടും പറയരുത്.";
+  }
+  if(low.includes("നാണയം") || low.includes("coin"))
+    return Math.random() < 0.5 ? "🪙 തല (Heads) വന്നു!" : "🪙 വാൽ (Tails) വന്നു!";
+  if(low.includes("പകിട") || low.includes("dice"))
+    return "🎲 " + (1 + Math.floor(Math.random() * 6)) + " വന്നു!";
+  if(low.includes("ചിത്രം ഉണ്ടാക്ക") || low.includes("image ഉണ്ടാക്ക") || low.includes("draw ") || aiMode === "image"){
+    const prompt = t.replace(/ചിത്രം ഉണ്ടാക്കൂ:?/g, "").replace(/image ഉണ്ടാക്കൂ:?/gi, "").trim() || t;
+    return "[img]https://image.pollinations.ai/prompt/" +
+      encodeURIComponent(prompt + ", vibrant, high quality") +
+      "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 99999);
+  }
   if(/^[0-9+\-*/(). %]+$/.test(t) && /[+\-*/]/.test(t)){
     try{ const v = Function('"use strict";return(' + t.replace(/%/g, "/100") + ")")();
       if(typeof v === "number" && isFinite(v)) return t + " = " + (Math.round(v * 1e10) / 1e10) + " 🧮"; }catch(e){}
@@ -1523,11 +1590,17 @@ function aiLocal(q){
 async function aiFetch(q){
   const system = "You are TheeApp AI, the friendly AI assistant inside TheeApp, a Malayalam Christmas chat app. " +
     "Answer in the same language as the user; if the user writes Malayalam, answer in Malayalam script. " +
-    "Be accurate and clear. If you are not sure, say so instead of guessing. Keep answers helpful and not too long. " +
-    "TheeApp features: Messenger Chat, Stories, Wishes, Personal Message, Voice Call, Video Call, Secret Santa, Fire Streak, Christmas Wish, Profile, TheeApp AI. Website: www.theeapp.vercel.app. " +
+    "Be accurate and clear. If you are not sure, say so instead of guessing. Use headings, bullet points and bold for important parts when helpful. " +
+    (AI_MODES[aiMode] || "") +
+    "TheeApp features: Thee Chat, Stories, Personal Message, Voice Call, Video Call, Profile, TheeApp AI. Website: www.theeapp.vercel.app. " +
     "Never claim to be Muse or Meta AI. Today's date: " + new Date().toDateString() + ".";
+  const clean = aiHistory.filter(m => !/^(⏳|😔)/.test(m.content));
   const msgs = [{role:"system", content:system}]
-    .concat(aiHistory.slice(-8).map(m => ({role:m.role, content:m.content})));
+    .concat(clean.slice(-8).map(m => ({role:m.role, content:m.content})));
+  const busy = r => {
+    const wait = parseInt(r.headers.get("Retry-After") || "45", 10);
+    return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. " + (isFinite(wait) && wait > 0 ? wait : 45) + " സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
+  };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 35000);
   try{
@@ -1536,7 +1609,7 @@ async function aiFetch(q){
       body: JSON.stringify({model:"openai-fast", messages:msgs})
     });
     clearTimeout(timer);
-    if(r.status === 402) return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
+    if(r.status === 402 || r.status === 429) return busy(r);
     if(!r.ok) throw new Error("ai " + r.status);
     const data = await r.json();
     const ans = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
@@ -1544,13 +1617,18 @@ async function aiFetch(q){
     throw new Error("empty");
   }catch(e){
     clearTimeout(timer);
-    const r2 = await fetch("https://text.pollinations.ai/" +
-      encodeURIComponent(system + "\n\nUser: " + q) + "?model=openai-fast");
-    if(r2.status === 402) return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. ഒരു മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
-    if(!r2.ok) throw new Error("ai2 " + r2.status);
-    const txt = (await r2.text()).trim();
-    if(txt) return txt;
-    throw new Error("empty2");
+    const ctrl2 = new AbortController();
+    const timer2 = setTimeout(() => ctrl2.abort(), 25000);
+    try{
+      const r2 = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q) +
+        "?model=openai-fast&system=" + encodeURIComponent(system), {signal:ctrl2.signal});
+      clearTimeout(timer2);
+      if(r2.status === 402 || r2.status === 429) return busy(r2);
+      if(!r2.ok) throw new Error("ai2 " + r2.status);
+      const txt = (await r2.text()).trim();
+      if(txt) return txt;
+      throw new Error("empty2");
+    }catch(e2){ clearTimeout(timer2); throw e2; }
   }
 }
 
@@ -1562,6 +1640,12 @@ window.askAi = async () => {
   aiHistory.push({role:"user", content:q}); aiSave(); renderAi();
   const local = aiLocal(q);
   if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
+  const since = Date.now() - aiLastAt;
+  if(aiLastAt && since < 45000){
+    const waitMsg = "⏳ ഒരു ചോദ്യത്തിന് ശേഷം അടുത്ത ചോദ്യത്തിന് " + Math.ceil((45000 - since) / 1000) + " സെക്കൻഡ് കൂടി കാത്തിരിക്കൂ. Features, ആശംസ, തമാശ, കണക്ക് എന്നിവ ഇപ്പോഴും ഉടൻ കിട്ടും.";
+    aiHistory.push({role:"assistant", content:waitMsg}); aiSave(); renderAi(); return;
+  }
+  aiLastAt = Date.now();
   aiBusy = true;
   const box = $("aiMsgs");
   const wait = document.createElement("div");
