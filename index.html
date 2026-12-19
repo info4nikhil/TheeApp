@@ -71,6 +71,50 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .has-user #login,.has-user .snow{display:none!important}
 .has-user #app{display:block!important}
 #chatErr{color:#ffcc00;text-align:center;min-height:22px}
+
+:root{--accent:#dd2476}
+.msg.own{margin-left:auto;background:linear-gradient(90deg,var(--accent),#6a11cb);border-radius:18px 18px 4px 18px}
+.msg .meta{display:flex;justify-content:space-between;gap:10px;opacity:.85;font-size:12px}
+.msg .quote{background:rgba(0,0,0,.25);border-left:3px solid #ffcc00;padding:6px 8px;border-radius:8px;margin:6px 0;font-size:13px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.actions button{width:auto;padding:5px 9px;margin:0;font-size:13px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
+.actions button.mine{background:#ffcc00;color:#111}
+.toolrow{display:flex;gap:8px;align-items:center;margin:8px 0}
+.toolrow input{flex:1;margin:0}
+.badge-count{background:#ffcc00;color:#111;border-radius:999px;padding:1px 7px;font-size:12px;font-weight:900;display:none}
+.emojirow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.emojirow button{width:auto;padding:6px 9px;margin:0;background:rgba(255,255,255,.12);font-size:18px}
+#replyBar{display:none;background:rgba(255,204,0,.16);border:1px solid #ffcc0066;padding:9px 12px;border-radius:12px;margin:8px 0}
+#replyBar button{width:auto;padding:4px 10px;margin:0 0 0 8px;background:#ffcc00;color:#111}
+.charcount{text-align:right;font-size:12px;opacity:.75}
+.storygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.storycard{min-height:150px;border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;word-break:break-word}
+.storycard b{font-size:18px;line-height:1.35}
+.bg-fire{background:linear-gradient(145deg,#ff512f,#dd2476)}
+.bg-green{background:linear-gradient(145deg,#15803d,#052e16)}
+.bg-pink{background:linear-gradient(145deg,#ec4899,#7e22ce)}
+.bg-blue{background:linear-gradient(145deg,#2575fc,#0f0c29)}
+.bg-gold{background:linear-gradient(145deg,#f59e0b,#b45309)}
+.dots{display:flex;gap:9px;justify-content:center;margin:10px 0}
+.dots button{width:38px;height:38px;padding:0;margin:0;border-radius:50%;border:3px solid transparent}
+.dots button.sel{border-color:#fff;transform:scale(1.12)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chips button{width:auto;padding:8px 11px;margin:0;font-size:13px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.wishcard{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-left:5px solid #22c55e;border-radius:16px;padding:13px;margin:10px 0;word-break:break-word}
+.wishcard:nth-child(even){border-left-color:#ef4444}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modalbox{max-width:420px;width:100%;min-height:420px;border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.modalbox .big{font-size:28px;font-weight:900;line-height:1.4;word-break:break-word}
+.progress{height:12px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#ff512f,#ffcc00);width:0;transition:width .3s}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:12px 0}
+.stat{background:rgba(0,0,0,.25);border-radius:15px;padding:12px 6px}
+.stat b{display:block;font-size:22px}
+.tabs button.on{background:var(--accent)}
+.empty{text-align:center;opacity:.8;padding:22px 8px}
+.smallbtn{width:auto;padding:9px 13px;background:rgba(255,255,255,.14);color:#fff}
+
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -102,36 +146,124 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
   </div>
 </div>
 
+
 <div id="app">
   <div id="page-chats" class="page on">
+    <div class="toolrow"><input id="searchText" placeholder="🔍 മെസേജ് തിരയൂ..." oninput="renderMessages()"></div>
     <div id="msgs"></div>
     <div id="chatErr"></div>
-    <div class="row"><input id="text" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div>
+    <div id="replyBar"><span id="replyText"></span><button onclick="cancelReply()">✕</button></div>
+    <div class="emojirow" id="emojiRow"></div>
+    <div class="row"><input id="text" maxlength="500" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div>
+    <div class="charcount"><span id="charCount">0</span>/500</div>
   </div>
-  <div id="page-stories" class="page"><div class="card"><h3>⭕ Stories</h3><input id="storyText" placeholder="സ്റ്റോറി എഴുതൂ..."><button class="emailbtn" onclick="addStory()">Story ഇടൂ</button><div id="storyList"></div></div></div>
-  <div id="page-wishes" class="page"><div class="card"><h3>🎄 Christmas Wish</h3><input id="wishText" placeholder="വിഷ് എഴുതൂ..."><button class="emailbtn" onclick="addWish()">Wish അയക്കൂ</button><h3>🎅 Secret Santa</h3><button class="guest" onclick="alert('🎅 നിന്റെ Secret Santa ഗിഫ്റ്റ് റെഡി ആകുന്നു!')">Secret Santa നോക്കൂ</button><h3>🔥 Fire Streak</h3><p>ഇന്നത്തെ സ്ട്രീക്ക്: <b>1 🔥</b></p><div id="wishList"></div></div></div>
-  <div id="page-profile" class="page"><div class="card" style="text-align:center"><h3>👤 Profile</h3><div id="profilePic"></div><label class="file">📷 പ്രൊഫൈൽ പിക്ചർ മാറ്റൂ<input id="picFile" type="file" accept="image/*" hidden onchange="changePic(event)"></label><div class="icons" id="icons2"></div><input id="pname" placeholder="പേര്"><input id="bio" placeholder="Bio"><input id="mood" placeholder="Mood 😊"><button class="emailbtn" onclick="saveProfile()">Profile Save ചെയ്യൂ</button><div id="perr"></div><button class="guest" onclick="logout()">🚪 Logout</button></div></div>
-  <div class="tabs"><button class="on" onclick="showPage('chats',this)">💬 Chats</button><button onclick="showPage('stories',this)">⭕ Stories</button><button onclick="showPage('wishes',this)">🎁 Wishes</button><button onclick="showPage('profile',this)">👤 Profile</button></div>
+
+  <div id="page-stories" class="page"><div class="card">
+    <h3>⭕ Stories <small style="opacity:.75">(24 മണിക്കൂർ)</small></h3>
+    <input id="storyText" maxlength="500" placeholder="സ്റ്റോറി എഴുതൂ...">
+    <div class="dots" id="storyDots">
+      <button class="bg-fire sel" onclick="pickStoryBg(this,'fire')" aria-label="fire"></button>
+      <button class="bg-green" onclick="pickStoryBg(this,'green')" aria-label="green"></button>
+      <button class="bg-pink" onclick="pickStoryBg(this,'pink')" aria-label="pink"></button>
+      <button class="bg-blue" onclick="pickStoryBg(this,'blue')" aria-label="blue"></button>
+      <button class="bg-gold" onclick="pickStoryBg(this,'gold')" aria-label="gold"></button>
+    </div>
+    <button class="emailbtn" onclick="addStory()">Story ഇടൂ</button>
+    <div id="storyList" class="storygrid"></div>
+  </div></div>
+
+  <div id="page-wishes" class="page"><div class="card">
+    <h3>🎄 Christmas Wish</h3>
+    <p id="xmasCount" style="text-align:center;font-weight:800"></p>
+    <div class="chips">
+      <button onclick="fillWish('🎄 എല്ലാവർക്കും സന്തോഷകരമായ ക്രിസ്മസ് ആശംസകൾ!')">🎄 ക്രിസ്മസ് ആശംസ</button>
+      <button onclick="fillWish('🎅 ഈ ക്രിസ്മസ് നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും സമാധാനവും നിറയ്ക്കട്ടെ!')">🎅 സമാധാനം</button>
+      <button onclick="fillWish('✨ പുതുവർഷം എല്ലാവർക്കും നന്മകൾ നിറഞ്ഞതാകട്ടെ!')">✨ പുതുവർഷം</button>
+      <button onclick="fillWish('🔥 TheeApp കൂട്ടുകാർക്ക് ഒരായിരം ക്രിസ്മസ് ആശംസകൾ!')">🔥 TheeApp</button>
+    </div>
+    <input id="wishText" maxlength="500" placeholder="വിഷ് എഴുതൂ...">
+    <button class="emailbtn" onclick="addWish()">Wish അയക്കൂ</button>
+    <h3>🎅 Secret Santa</h3>
+    <button class="guest" onclick="secretSanta()">🎁 Gift idea എടുക്കൂ</button>
+    <p id="santaGift" style="text-align:center;font-weight:800"></p>
+    <h3>🔥 Fire Streak</h3>
+    <p style="text-align:center">ഇന്നത്തെ സ്ട്രീക്ക്: <b id="streakCount">0 🔥</b></p>
+    <button class="emailbtn" onclick="checkInStreak()">🔥 ഇന്ന് check-in ചെയ്യൂ</button>
+    <p id="streakMsg" style="text-align:center"></p>
+    <div id="wishList"></div>
+  </div></div>
+
+  <div id="page-profile" class="page"><div class="card" style="text-align:center">
+    <h3>👤 Profile</h3>
+    <div id="profilePic"></div>
+    <h3 id="previewName" style="margin:8px 0 2px">Guest</h3>
+    <div id="previewBio" style="opacity:.85"></div>
+    <div id="previewMood" style="opacity:.85"></div>
+    <p id="accountType" style="opacity:.8;font-size:13px"></p>
+    <div style="text-align:left"><small>Profile പൂർത്തിയായത്: <b id="profilePct">0%</b></small><div class="progress"><div id="profileBar"></div></div></div>
+    <div class="statgrid">
+      <div class="stat"><b id="myMsgs">0</b><small>💬 Messages</small></div>
+      <div class="stat"><b id="myStories">0</b><small>⭕ Stories</small></div>
+      <div class="stat"><b id="myWishes">0</b><small>🎁 Wishes</small></div>
+    </div>
+    <label class="file">📷 പ്രൊഫൈൽ പിക്ചർ മാറ്റൂ<input id="picFile" type="file" accept="image/*" hidden onchange="changePic(event)"></label>
+    <button class="smallbtn" onclick="removePic()">ഫോട്ടോ ഒഴിവാക്കൂ</button>
+    <div class="icons" id="icons2"></div>
+    <input id="pname" maxlength="80" placeholder="പേര്">
+    <input id="bio" maxlength="160" placeholder="Bio">
+    <input id="mood" maxlength="80" placeholder="Mood 😊">
+    <p style="margin:14px 0 4px"><b>🎨 Theme colour</b></p>
+    <div class="dots" id="themeDots">
+      <button style="background:#dd2476" onclick="setTheme(this,'#dd2476')" aria-label="pink"></button>
+      <button style="background:#ff512f" onclick="setTheme(this,'#ff512f')" aria-label="orange"></button>
+      <button style="background:#15803d" onclick="setTheme(this,'#15803d')" aria-label="green"></button>
+      <button style="background:#2575fc" onclick="setTheme(this,'#2575fc')" aria-label="blue"></button>
+      <button style="background:#7e22ce" onclick="setTheme(this,'#7e22ce')" aria-label="purple"></button>
+    </div>
+    <button class="emailbtn" onclick="saveProfile()">Profile Save ചെയ്യൂ</button>
+    <div id="perr"></div>
+    <button class="guest" onclick="clearLocal()">🧹 ഈ ഫോണിലെ data clear ചെയ്യൂ</button>
+    <button class="guest" onclick="logout()">🚪 Logout</button>
+  </div></div>
+
+  <div class="tabs">
+    <button class="on" onclick="showPage('chats',this)">💬 Chats <span id="chatBadge" class="badge-count"></span></button>
+    <button onclick="showPage('stories',this)">⭕ Stories</button>
+    <button onclick="showPage('wishes',this)">🎁 Wishes</button>
+    <button onclick="showPage('profile',this)">👤 Profile</button>
+  </div>
 </div>
+</div>
+<div id="storyModal" class="modal" onclick="if(event.target===this)closeStory()">
+  <div id="storyModalBox" class="modalbox bg-fire">
+    <div id="storyModalMeta"></div>
+    <div id="storyModalText" class="big"></div>
+    <button class="guest" onclick="closeStory()">അടയ്ക്കൂ</button>
+  </div>
 </div>
 
 <script>
 // Module ലോഡ് ആകുന്നതിന് മുമ്പ് ബട്ടൺ അമർത്തിയാൽ error വരാതിരിക്കാൻ
 window.googleLogin = window.guestLogin = window.sendMsg = window.addStory = window.addWish =
 window.saveProfile = window.logout = window.showPage = window.changePic = window.pickIcon =
+window.renderMessages = window.react = window.deletePost = window.setReply = window.cancelReply =
+window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
+window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
-let me = {name:"Guest", icon:"🔥", uid:"guest", photo:"", bio:"", mood:""};
-let icon = "🔥";
-let enteredUid = null;
+const isGuest = () => !me.uid || me.uid === "guest" || String(me.uid).startsWith("guest-");
+let me = {name:"Guest", icon:"🔥", uid:"guest", photo:"", bio:"", mood:"", theme:localStorage.getItem("thee_theme") || "#dd2476"};
+let icon = "🔥", storyBg = "fire", enteredUid = null, currentPage = "chats";
+let replyToText = "", unread = 0, firstMsgLoad = true, lastMsgTotal = 0;
+let allMessages = [], allStories = [], allWishes = [], allReactions = [];
 const listening = {};
 
 const icons = ["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"];
@@ -140,21 +272,71 @@ function makeIcons(id){
   if(e) e.innerHTML = icons.map(i => `<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("");
 }
 makeIcons("icons"); makeIcons("icons2");
+$("emojiRow").innerHTML = ["😀","😂","❤️","🔥","🎄","🎅","👍","🙏"].map(e =>
+  `<button onclick="insertEmoji('${e}')">${e}</button>`).join("");
+window.insertEmoji = e => { const t = $("text"); t.value = (t.value + e).slice(0,500); updateCharCount(); t.focus(); };
+function updateCharCount(){ $("charCount").textContent = $("text").value.length; }
+$("text").addEventListener("input", updateCharCount);
 
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const err = m => { const e = $("err"); if(e) e.textContent = m; };
 const chatErr = m => { const e = $("chatErr"); if(e) e.textContent = m; };
-
+function tsDate(v){ try{ return v && v.toDate ? v.toDate() : null; }catch(e){ return null; } }
+function fmtTime(v){
+  const d = tsDate(v); if(!d) return "ഇപ്പോൾ";
+  return d.toLocaleTimeString("ml-IN",{hour:"numeric",minute:"2-digit"}) + " · " +
+         d.toLocaleDateString("ml-IN",{day:"numeric",month:"short"});
+}
+function timeAgo(v){
+  const d = tsDate(v); if(!d) return "ഇപ്പോൾ";
+  const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+  if(mins < 1) return "ഇപ്പോൾ";
+  if(mins < 60) return mins + " മിനിറ്റ് മുമ്പ്";
+  const hrs = Math.floor(mins / 60);
+  if(hrs < 24) return hrs + " മണിക്കൂർ മുമ്പ്";
+  return Math.floor(hrs / 24) + " ദിവസം മുമ്പ്";
+}
 function avatar(u, z = 52){
   return u.photo
     ? `<img class="avatar" style="width:${z}px;height:${z}px" src="${esc(u.photo)}" alt="">`
     : `<span class="avatar" style="width:${z}px;height:${z}px">${esc(u.icon || "🔥")}</span>`;
 }
+function applyTheme(color){
+  me.theme = color || "#dd2476";
+  document.documentElement.style.setProperty("--accent", me.theme);
+  document.querySelectorAll("#themeDots button").forEach(b =>
+    b.classList.toggle("sel", b.style.background && rgbToHex(b.style.background) === me.theme.toLowerCase()));
+}
+function rgbToHex(rgb){
+  const m = String(rgb).match(/\d+/g); if(!m || m.length < 3) return String(rgb).toLowerCase();
+  return "#" + m.slice(0,3).map(x => Number(x).toString(16).padStart(2,"0")).join("");
+}
+window.setTheme = (el, color) => {
+  applyTheme(color);
+  try{ localStorage.setItem("thee_theme", color); }catch(e){}
+  renderWho();
+};
 function renderWho(){
   const p = $("profilePic"); if(p) p.innerHTML = avatar(me, 110);
-  const n = $("pname"); if(n) n.value = me.name || "";
-  const b = $("bio"); if(b) b.value = me.bio || "";
-  const m = $("mood"); if(m) m.value = me.mood || "";
+  if($("pname")) $("pname").value = me.name || "";
+  if($("bio")) $("bio").value = me.bio || "";
+  if($("mood")) $("mood").value = me.mood || "";
+  $("previewName").textContent = (me.icon || "🔥") + " " + (me.name || "Guest");
+  $("previewBio").textContent = me.bio || "";
+  $("previewMood").textContent = me.mood ? "Mood: " + me.mood : "";
+  $("accountType").textContent = isGuest() ? "Guest account" : "Google account";
+  const checks = [me.name && me.name !== "Guest", !!me.photo, !!me.bio, !!me.mood, !!me.theme];
+  const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
+  $("profilePct").textContent = pct + "%";
+  $("profileBar").style.width = pct + "%";
+  applyTheme(me.theme || localStorage.getItem("thee_theme") || "#dd2476");
+  renderCounts();
+}
+function renderCounts(){
+  if(!$("myMsgs")) return;
+  $("myMsgs").textContent = allMessages.filter(m => m.uid === me.uid).length;
+  $("myStories").textContent = allStories.filter(m => m.uid === me.uid).length;
+  $("myWishes").textContent = allWishes.filter(m => m.uid === me.uid).length;
 }
 window.pickIcon = (el, i) => {
   icon = i; me.icon = i; me.photo = "";
@@ -162,42 +344,57 @@ window.pickIcon = (el, i) => {
   el.classList.add("sel");
   renderWho();
 };
-
+window.pickStoryBg = (el, bg) => {
+  storyBg = bg;
+  document.querySelectorAll("#storyDots button").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel");
+};
 function saveUser(){
   try{ localStorage.setItem("thee_user", JSON.stringify(me)); }catch(e){}
-  if(me.uid !== "guest"){
+  if(!isGuest()){
     setDoc(doc(db, "users", me.uid),
-      {name:me.name, icon:me.icon, photo:me.photo || "", bio:me.bio || "", mood:me.mood || "", lastSeen:serverTimestamp()},
+      {name:me.name, icon:me.icon, photo:me.photo || "", bio:me.bio || "", mood:me.mood || "", theme:me.theme || "#dd2476", lastSeen:serverTimestamp()},
       {merge:true}).catch(() => {});
   }
 }
-
+function guestUid(){
+  try{
+    let id = localStorage.getItem("thee_guest_uid");
+    if(!id){ id = "guest-" + Math.random().toString(36).slice(2,10) + Date.now().toString(36); localStorage.setItem("thee_guest_uid", id); }
+    return id;
+  }catch(e){ return "guest-" + Date.now().toString(36); }
+}
 async function enter(user){
-  if(enteredUid === user.uid && user.uid !== "guest") return;
+  if(user.uid === "guest") user = {...user, uid:guestUid()};
+  if(enteredUid === user.uid && !String(user.uid).startsWith("guest-")) return;
   me = {...me, ...user};
   enteredUid = me.uid;
-  if(me.uid !== "guest"){
+  if(!isGuest()){
     try{
       const d = await getDoc(doc(db, "users", me.uid));
       if(d.exists()){
         const p = d.data();
-        me = {...me, name:p.name || me.name, icon:p.icon || me.icon, photo:p.photo || me.photo, bio:p.bio || "", mood:p.mood || ""};
+        me = {...me, name:p.name || me.name, icon:p.icon || me.icon, photo:p.photo || me.photo, bio:p.bio || "", mood:p.mood || "", theme:p.theme || me.theme};
       }
     }catch(e){}
   }
   document.documentElement.classList.add("has-user");
-  renderWho();
-  listenAll();
-  saveUser();
+  renderWho(); listenAll(); renderStreak(); renderXmas(); saveUser();
 }
-
 window.showPage = (p, b) => {
+  currentPage = p;
   document.querySelectorAll(".page").forEach(x => x.classList.remove("on"));
   const page = $("page-" + p); if(page) page.classList.add("on");
   document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
   if(b) b.classList.add("on");
+  if(p === "chats"){ unread = 0; renderBadge(); }
+  if(p === "profile") renderWho();
 };
-
+function renderBadge(){
+  const b = $("chatBadge");
+  b.textContent = unread > 0 ? unread : "";
+  b.style.display = unread > 0 ? "inline-block" : "none";
+}
 window.changePic = e => {
   const f = e.target.files[0]; if(!f) return;
   const url = URL.createObjectURL(f);
@@ -214,15 +411,14 @@ window.changePic = e => {
   img.onerror = () => { URL.revokeObjectURL(url); alert("ഈ ഫോട്ടോ തുറക്കാൻ കഴിഞ്ഞില്ല. വേറെ ഫോട്ടോ നോക്കൂ."); };
   img.src = url;
 };
-
+window.removePic = () => { me.photo = ""; renderWho(); saveUser(); };
 window.saveProfile = () => {
-  me.name = $("pname").value.trim() || me.name;
-  me.bio = $("bio").value.trim();
-  me.mood = $("mood").value.trim();
+  me.name = $("pname").value.trim().slice(0,80) || me.name;
+  me.bio = $("bio").value.trim().slice(0,160);
+  me.mood = $("mood").value.trim().slice(0,80);
   renderWho(); saveUser();
   $("perr").textContent = "✅ Save ചെയ്തു";
 };
-
 window.googleLogin = async () => {
   err("Google തുറക്കുന്നു...");
   try{
@@ -242,71 +438,208 @@ window.googleLogin = async () => {
 getRedirectResult(auth).then(r => {
   if(r && r.user) enter({name:r.user.displayName || "User", photo:r.user.photoURL || "", uid:r.user.uid});
 }).catch(() => err("Google ലോഗിൻ നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ."));
-
-window.guestLogin = () => enter({name:"Guest", icon, uid:"guest"});
+window.guestLogin = () => enter({name:"Guest", icon, uid:guestUid()});
 window.logout = async () => {
   try{ localStorage.removeItem("thee_user"); }catch(e){}
   try{ await signOut(auth); }catch(e){}
   location.reload();
 };
+window.clearLocal = async () => {
+  if(!confirm("ഈ ഫോണിലെ TheeApp data clear ചെയ്യണോ?")) return;
+  ["thee_user","thee_guest_uid","thee_streak","thee_theme"].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  try{ await signOut(auth); }catch(e){}
+  location.reload();
+};
+
+function reactionHtml(type, id){
+  const list = allReactions.filter(r => r.targetType === type && r.targetId === id);
+  return ["❤️","🔥","😂"].map(e => {
+    const n = list.filter(r => r.emoji === e).length;
+    const mine = list.some(r => r.emoji === e && r.uid === me.uid);
+    return `<button class="${mine ? "mine" : ""}" onclick="react('${type}','${id}','${e}')">${e}${n ? " " + n : ""}</button>`;
+  }).join("");
+}
+window.react = async (type, id, emoji) => {
+  const mine = allReactions.find(r => r.targetType === type && r.targetId === id && r.emoji === emoji && r.uid === me.uid);
+  try{
+    if(mine){
+      if(isGuest()){ alert("Guest ആയി ഇട്ട reaction മാറ്റാൻ കഴിയില്ല."); return; }
+      await deleteDoc(doc(db, "reactions", mine.id));
+    }else{
+      await addDoc(collection(db, "reactions"),
+        {targetType:type, targetId:id, emoji, uid:me.uid, name:me.name, createdAt:serverTimestamp()});
+    }
+  }catch(e){ alert("Reaction സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
+};
+window.deletePost = async (col, id) => {
+  if(!confirm("ഇത് delete ചെയ്യണോ?")) return;
+  try{ await deleteDoc(doc(db, col, id)); }
+  catch(e){ alert("Delete നടന്നില്ല. സ്വന്തം Google post മാത്രമേ delete ചെയ്യാൻ കഴിയൂ."); }
+};
+function deleteBtn(col, item){
+  return (!isGuest() && item.uid === me.uid)
+    ? `<button onclick="deletePost('${col}','${item.id}')">🗑 Delete</button>` : "";
+}
+
+window.renderMessages = () => {
+  const box = $("msgs"); if(!box) return;
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  const q = ($("searchText").value || "").trim().toLowerCase();
+  const list = allMessages.filter(m => !q ||
+    String(m.text || "").toLowerCase().includes(q) ||
+    String(m.name || "").toLowerCase().includes(q));
+  box.innerHTML = list.length ? list.map(m => `
+    <div class="msg ${m.uid === me.uid ? "own" : ""}">
+      <div class="meta"><span>${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
+      ${m.replyTo ? `<div class="quote">↩ ${esc(m.replyTo)}</div>` : ""}
+      <div>${esc(m.text || "")}</div>
+      <div class="actions">${reactionHtml("message", m.id)}
+        <button onclick="setReply('${m.id}')">↩ Reply</button>${deleteBtn("messages", m)}
+      </div>
+    </div>`).join("")
+    : `<div class="empty">${q ? "ഈ വാക്കുള്ള മെസേജ് ഇല്ല." : "ഇതുവരെ മെസേജില്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 🔥"}</div>`;
+  if(nearBottom || firstMsgLoad) box.scrollTop = box.scrollHeight;
+};
+window.setReply = id => {
+  const m = allMessages.find(x => x.id === id); if(!m) return;
+  replyToText = ((m.name || "Guest") + ": " + (m.text || "")).slice(0,160);
+  $("replyText").textContent = "↩ " + replyToText;
+  $("replyBar").style.display = "block";
+  $("text").focus();
+};
+window.cancelReply = () => { replyToText = ""; $("replyBar").style.display = "none"; };
+
+function renderStories(){
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const list = allStories.filter(st => { const d = tsDate(st.createdAt); return !d || d.getTime() >= cutoff; });
+  $("storyList").innerHTML = list.length ? list.slice().reverse().map(st => `
+    <div class="storycard bg-${esc(st.bg || "fire")}" onclick="openStory('${st.id}')">
+      <small>${esc(st.icon || "⭕")} ${esc(st.name || "Guest")} · ${esc(timeAgo(st.createdAt))}</small>
+      <b>${esc(st.text || "")}</b>
+      <div class="actions" onclick="event.stopPropagation()">${reactionHtml("story", st.id)}${deleteBtn("thee_stories", st)}</div>
+    </div>`).join("")
+    : `<div class="empty">ഇന്ന് story ഇല്ല. ആദ്യത്തെ story ഇടൂ! ⭕</div>`;
+  renderCounts();
+}
+window.openStory = id => {
+  const st = allStories.find(x => x.id === id); if(!st) return;
+  const box = $("storyModalBox");
+  box.className = "modalbox bg-" + (st.bg || "fire");
+  $("storyModalMeta").textContent = (st.icon || "⭕") + " " + (st.name || "Guest") + " · " + timeAgo(st.createdAt);
+  $("storyModalText").textContent = st.text || "";
+  $("storyModal").classList.add("on");
+};
+window.closeStory = () => $("storyModal").classList.remove("on");
+
+function renderWishes(){
+  $("wishList").innerHTML = allWishes.length ? allWishes.slice().reverse().map(w => `
+    <div class="wishcard">
+      <small>${esc(w.icon || "🎄")} ${esc(w.name || "Guest")} · ${esc(timeAgo(w.createdAt))}</small>
+      <div style="font-size:17px;margin:6px 0">${esc(w.text || "")}</div>
+      <div class="actions">${reactionHtml("wish", w.id)}
+        <button onclick="shareWish('${w.id}')">↗ Share</button>${deleteBtn("thee_wishes", w)}
+      </div>
+    </div>`).join("")
+    : `<div class="empty">ഇതുവരെ wish ഇല്ല. ആദ്യത്തെ wish അയക്കൂ! 🎄</div>`;
+  renderCounts();
+}
+window.fillWish = t => { $("wishText").value = t; $("wishText").focus(); };
+window.shareWish = async id => {
+  const w = allWishes.find(x => x.id === id); if(!w) return;
+  const text = (w.text || "") + "\n— " + (w.name || "Guest") + " · TheeApp 🔥";
+  try{
+    if(navigator.share) await navigator.share({title:"TheeApp Christmas Wish", text});
+    else { await navigator.clipboard.writeText(text); alert("Wish copy ചെയ്തു! എവിടെയും paste ചെയ്യാം."); }
+  }catch(e){}
+};
+window.secretSanta = () => {
+  const gifts = ["🎧 ഒരു നല്ല headphone","📚 ഒരു Malayalam novel","🍫 chocolates box","☕ ഒരു cute mug","🌱 ഒരു ചെറിയ ചെടി","🧣 ഒരു scarf","🎨 drawing set","🍰 ഒരു cake","💡 ഒരു night lamp","📱 phone stand","🧸 ഒരു teddy bear","🎁 ഒരു surprise gift card"];
+  $("santaGift").textContent = "🎅 നിന്റെ Secret Santa gift idea: " + gifts[Math.floor(Math.random() * gifts.length)];
+};
+function renderXmas(){
+  const now = new Date();
+  let xmas = new Date(now.getFullYear(), 11, 25);
+  if(now > new Date(now.getFullYear(), 11, 26)) xmas = new Date(now.getFullYear() + 1, 11, 25);
+  const days = Math.ceil((xmas - now) / 864e5);
+  $("xmasCount").textContent = days <= 0 ? "🎄 ഇന്ന് ക്രിസ്മസ്! 🎅" : "🎄 ക്രിസ്മസിന് ഇനി " + days + " ദിവസം";
+}
+function streakData(){
+  try{ return JSON.parse(localStorage.getItem("thee_streak") || "null") || {last:"", count:0}; }
+  catch(e){ return {last:"", count:0}; }
+}
+function renderStreak(){ $("streakCount").textContent = streakData().count + " 🔥"; }
+window.checkInStreak = () => {
+  const today = new Date().toLocaleDateString("en-CA");
+  const yesterday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA");
+  let d = streakData();
+  if(d.last === today){ $("streakMsg").textContent = "ഇന്ന് check-in ചെയ്തിട്ടുണ്ട്. നാളെ വീണ്ടും വരൂ! 🔥"; return; }
+  d = {last:today, count:(d.last === yesterday ? d.count + 1 : 1)};
+  try{ localStorage.setItem("thee_streak", JSON.stringify(d)); }catch(e){}
+  renderStreak();
+  $("streakMsg").textContent = "🔥 Streak " + d.count + " ദിവസം! തുടരൂ.";
+};
 
 function listenAll(){
   if(!listening.messages){
-    listening.messages = onSnapshot(
-      query(collection(db, "messages"), orderBy("createdAt")),
-      s => {
-        const box = $("msgs");
-        box.innerHTML = s.docs.map(d => {
-          const m = d.data();
-          return `<div class="msg"><small>${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</small>${esc(m.text || "")}</div>`;
-        }).join("");
-        box.scrollTop = box.scrollHeight;
-      },
-      () => chatErr("മെസേജുകൾ ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് / Firestore rules നോക്കൂ.")
-    );
+    listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt")), s => {
+      const docs = s.docs.map(d => ({id:d.id, ...d.data()}));
+      if(!firstMsgLoad && currentPage !== "chats" && docs.length > lastMsgTotal){
+        unread += docs.slice(lastMsgTotal).filter(m => m.uid !== me.uid).length;
+        renderBadge();
+      }
+      lastMsgTotal = docs.length;
+      allMessages = docs;
+      window.renderMessages();
+      firstMsgLoad = false;
+      renderCounts();
+    }, () => chatErr("മെസേജുകൾ ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് / Firestore rules നോക്കൂ."));
   }
   if(!listening.stories){
-    listening.stories = onSnapshot(
-      query(collection(db, "thee_stories"), orderBy("createdAt")),
-      s => { $("storyList").innerHTML = s.docs.map(d => { const m = d.data(); return `<p>⭕ ${esc(m.name || "Guest")}: ${esc(m.text || "")}</p>`; }).join(""); },
-      () => {}
-    );
+    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt")), s => {
+      allStories = s.docs.map(d => ({id:d.id, ...d.data()})); renderStories();
+    }, () => {});
   }
   if(!listening.wishes){
-    listening.wishes = onSnapshot(
-      query(collection(db, "thee_wishes"), orderBy("createdAt")),
-      s => { $("wishList").innerHTML = s.docs.map(d => { const m = d.data(); return `<p>🎄 ${esc(m.name || "Guest")}: ${esc(m.text || "")}</p>`; }).join(""); },
-      () => {}
-    );
+    listening.wishes = onSnapshot(query(collection(db, "thee_wishes"), orderBy("createdAt")), s => {
+      allWishes = s.docs.map(d => ({id:d.id, ...d.data()})); renderWishes();
+    }, () => {});
+  }
+  if(!listening.reactions){
+    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt")), s => {
+      allReactions = s.docs.map(d => ({id:d.id, ...d.data()}));
+      window.renderMessages(); renderStories(); renderWishes();
+    }, () => {});
   }
 }
-
 window.sendMsg = async () => {
   const input = $("text");
-  const t = input.value.trim(); if(!t) return;
-  input.value = ""; chatErr("");
+  const t = input.value.trim().slice(0,500); if(!t) return;
+  const reply = replyToText;
+  input.value = ""; updateCharCount(); chatErr(""); window.cancelReply();
   try{
-    await addDoc(collection(db, "messages"), {text:t, name:me.name, icon:me.icon, uid:me.uid, createdAt:serverTimestamp()});
+    const data = {text:t, name:me.name, icon:me.icon, uid:me.uid, createdAt:serverTimestamp()};
+    if(reply) data.replyTo = reply;
+    await addDoc(collection(db, "messages"), data);
   }catch(e){
-    input.value = t;
-    chatErr("മെസേജ് പോയില്ല. വീണ്ടും ശ്രമിക്കൂ.");
+    input.value = t; updateCharCount();
+    if(reply){ replyToText = reply; $("replyText").textContent = "↩ " + reply; $("replyBar").style.display = "block"; }
+    chatErr("മെസേജ് പോയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കി വീണ്ടും ശ്രമിക്കൂ.");
   }
 };
 window.addStory = async () => {
   const input = $("storyText");
-  const t = input.value.trim(); if(!t) return;
+  const t = input.value.trim().slice(0,500); if(!t) return;
   input.value = "";
-  try{ await addDoc(collection(db, "thee_stories"), {text:t, name:me.name, uid:me.uid, createdAt:serverTimestamp()}); }
-  catch(e){ input.value = t; alert("Story സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ."); }
+  try{ await addDoc(collection(db, "thee_stories"), {text:t, name:me.name, icon:me.icon, bg:storyBg, uid:me.uid, createdAt:serverTimestamp()}); }
+  catch(e){ input.value = t; alert("Story സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
 };
 window.addWish = async () => {
   const input = $("wishText");
-  const t = input.value.trim(); if(!t) return;
+  const t = input.value.trim().slice(0,500); if(!t) return;
   input.value = "";
-  try{ await addDoc(collection(db, "thee_wishes"), {text:t, name:me.name, uid:me.uid, createdAt:serverTimestamp()}); }
-  catch(e){ input.value = t; alert("Wish സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കൂ."); }
+  try{ await addDoc(collection(db, "thee_wishes"), {text:t, name:me.name, icon:me.icon, uid:me.uid, createdAt:serverTimestamp()}); }
+  catch(e){ input.value = t; alert("Wish സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
 };
-
 [["text", () => window.sendMsg()], ["storyText", () => window.addStory()], ["wishText", () => window.addWish()]]
   .forEach(([id, fn]) => { const e = $(id); if(e) e.addEventListener("keydown", ev => { if(ev.key === "Enter") fn(); }); });
 
@@ -319,11 +652,12 @@ function tick(){
   cm.textContent = Math.floor(d / 6e4) % 60;
 }
 tick(); setInterval(tick, 30000);
+applyTheme(me.theme);
 
 function savedGuest(){
   try{
     const sv = JSON.parse(localStorage.getItem("thee_user") || "null");
-    return (sv && sv.uid === "guest") ? sv : null;
+    return (sv && (sv.uid === "guest" || String(sv.uid).startsWith("guest-"))) ? sv : null;
   }catch(e){ return null; }
 }
 onAuthStateChanged(auth, u => {
@@ -335,7 +669,6 @@ onAuthStateChanged(auth, u => {
     else document.documentElement.classList.remove("has-user");
   }
 });
-// Firebase auth മറുപടി വൈകിയാൽ, save ചെയ്ത Guest-നെ കയറ്റുക
 setTimeout(() => { if(!enteredUid){ const sv = savedGuest(); if(sv) enter(sv); } }, 2500);
 </script>
 </body>
