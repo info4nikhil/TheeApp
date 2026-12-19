@@ -126,6 +126,24 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 
 .adminitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:9px 11px;margin:7px 0;text-align:left;word-break:break-word}
 .adminitem button{width:auto;padding:6px 10px;margin:0;font-size:13px}
+
+.callbox{max-width:420px;width:100%;border-radius:28px;padding:28px 22px;text-align:center;background:linear-gradient(160deg,#302b63,#17122e);border:1px solid rgba(255,255,255,.25)}
+#callModal{z-index:80}
+.callavatar{width:118px;height:118px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;background:linear-gradient(145deg,#ff512f,#dd2476);box-shadow:0 0 0 0 rgba(255,81,47,.55);animation:callPulse 1.6s infinite}
+.callavatar img{width:118px;height:118px;border-radius:50%;object-fit:cover}
+@keyframes callPulse{70%{box-shadow:0 0 0 24px rgba(255,81,47,0)}100%{box-shadow:0 0 0 0 rgba(255,81,47,0)}}
+.callbtns{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.callbtns button{width:auto;min-width:104px;border-radius:999px;padding:14px 18px}
+.acceptbtn{background:#16a34a;color:#fff}
+.endbtn{background:#dc2626;color:#fff}
+.mutebtn{background:rgba(255,255,255,.16);color:#fff}
+#callTimer{font-size:20px;font-weight:900;min-height:28px}
+
+.videowrap{position:relative;display:none;margin:0 auto 8px;max-width:360px}
+.videowrap.on{display:block}
+#remoteVideo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;background:#000}
+#localVideo{position:absolute;right:10px;bottom:10px;width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid #fff;background:#000}
+.callbtns{flex-wrap:wrap}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -268,6 +286,8 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div id="otherMood" style="opacity:.88"></div>
     <p id="otherType" style="opacity:.75;font-size:13px"></p>
     <button class="emailbtn" onclick="startDM()">💬 Personal message അയക്കൂ</button>
+    <button class="emailbtn" onclick="startVoiceCall()">📞 Voice call ചെയ്യൂ</button>
+    <button class="emailbtn" onclick="startVideoCall()">📹 Video call ചെയ്യൂ</button>
     <button class="guest" onclick="closeProfile()">അടയ്ക്കൂ</button>
   </div>
 </div>
@@ -275,11 +295,31 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
   <div class="dmbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <b id="dmTitle">💬 Personal message</b>
-      <button class="smallbtn" style="width:auto" onclick="closeDM()">✕ അടയ്ക്കൂ</button>
+      <span><button class="smallbtn" style="width:auto" onclick="callDMTarget()" aria-label="Voice call">📞</button> <button class="smallbtn" style="width:auto" onclick="videoCallDMTarget()" aria-label="Video call">📹</button> <button class="smallbtn" style="width:auto" onclick="closeDM()">✕ അടയ്ക്കൂ</button></span>
     </div>
     <div id="dmMsgs"></div>
     <div id="dmErr" style="color:#ffcc00;text-align:center;min-height:22px"></div>
     <div class="row"><input id="dmText" maxlength="500" placeholder="Personal message ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendDM()">Send</button></div>
+  </div>
+</div>
+<div id="callModal" class="modal">
+  <div class="callbox">
+    <div id="videoWrap" class="videowrap">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+    </div>
+    <div id="callAvatar" class="callavatar">🔥</div>
+    <h3 id="callName" style="margin:16px 0 4px;font-size:26px">TheeApp user</h3>
+    <div id="callStatus" style="opacity:.9">📞 Voice call</div>
+    <div id="callTimer"></div>
+    <div class="callbtns">
+      <button id="acceptCallBtn" class="acceptbtn" style="display:none" onclick="acceptCall()">✅ എടുക്കൂ</button>
+      <button id="muteCallBtn" class="mutebtn" style="display:none" onclick="toggleMute()">🔇 Mute</button>
+      <button id="cameraCallBtn" class="mutebtn" style="display:none" onclick="toggleCamera()">📹 Camera off</button>
+      <button id="switchCameraBtn" class="mutebtn" style="display:none" onclick="switchCamera()">🔄 Camera മാറ്റൂ</button>
+      <button id="endCallBtn" class="endbtn" onclick="endCall()">📞 അവസാനിപ്പിക്കൂ</button>
+    </div>
+    <audio id="remoteAudio" autoplay playsinline></audio>
   </div>
 </div>
 <div id="storyModal" class="modal" onclick="if(event.target===this)closeStory()">
@@ -299,13 +339,13 @@ window.renderMessages = window.react = window.deletePost = window.setReply = win
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
-window.renderAdmin = window.banUser = window.unbanUser =
+window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
 const auth = getAuth(app), db = getFirestore(app);
@@ -431,7 +471,7 @@ async function enter(user){
     }catch(e){}
   }
   document.documentElement.classList.add("has-user");
-  renderWho(); listenAll(); renderStreak(); renderXmas(); saveUser(); adminInit(); checkBanned();
+  renderWho(); listenAll(); listenIncomingCalls(); renderStreak(); renderXmas(); saveUser(); adminInit(); checkBanned();
 }
 window.showPage = (p, b) => {
   currentPage = p;
@@ -872,6 +912,367 @@ window.openDMWith = (uid, name, icon) => {
 };
 const _dmInput = $("dmText");
 if(_dmInput) _dmInput.addEventListener("keydown", ev => { if(ev.key === "Enter") window.sendDM(); });
+
+
+
+// ===== Voice Call (WebRTC + Firestore) =====
+// ശബ്ദം ഫോണിൽ നിന്ന് ഫോണിലേക്ക് നേരിട്ട് പോകും.
+// Firestore call തുടങ്ങാനും എടുക്കാനും ഉള്ള സിഗ്നലിന് മാത്രമാണ്.
+let callState = null, incomingCall = null, incomingListeningUid = null;
+const handledCalls = new Set();
+const rtcConfig = {iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+let ringTimer = null, ringCtx = null;
+function startRing(){
+  stopRing();
+  try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){}
+  const beep = () => {
+    try{
+      ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ringCtx.createOscillator(), g = ringCtx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.06;
+      o.connect(g); g.connect(ringCtx.destination);
+      o.start(); o.stop(ringCtx.currentTime + 0.35);
+    }catch(e){}
+  };
+  beep(); ringTimer = setInterval(beep, 1400);
+}
+function stopRing(){
+  if(ringTimer){ clearInterval(ringTimer); ringTimer = null; }
+  try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+}
+function showCallUI(other, status, incoming, callType){
+  $("callAvatar").innerHTML = other && other.photo
+    ? `<img src="${esc(other.photo)}" alt="">` : esc((other && other.icon) || "🔥");
+  $("callName").textContent = (other && other.name) || "TheeApp user";
+  $("callStatus").textContent = status;
+  $("callTimer").textContent = "";
+  const isVideo = callType === "video";
+  $("videoWrap").classList.toggle("on", isVideo && !incoming);
+  $("callAvatar").style.display = isVideo && !incoming ? "none" : "flex";
+  $("acceptCallBtn").style.display = incoming ? "" : "none";
+  $("muteCallBtn").style.display = incoming ? "none" : "";
+  $("cameraCallBtn").style.display = !incoming && isVideo ? "" : "none";
+  $("switchCameraBtn").style.display = !incoming && isVideo ? "" : "none";
+  $("cameraCallBtn").textContent = "📹 Camera off";
+  $("muteCallBtn").textContent = "🔇 Mute";
+  $("endCallBtn").textContent = incoming ? "❌ വേണ്ട" : "📞 അവസാനിപ്പിക്കൂ";
+  $("callModal").classList.add("on");
+}
+function setCallStatus(t){ const e = $("callStatus"); if(e) e.textContent = t; }
+function startCallTimer(){
+  if(!callState || callState.timer) return;
+  callState.startedAt = Date.now();
+  const tick = () => {
+    const s = Math.floor((Date.now() - callState.startedAt) / 1000);
+    $("callTimer").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+  };
+  tick(); callState.timer = setInterval(tick, 1000);
+}
+function cleanupCall(message){
+  stopRing();
+  if(callState){
+    if(callState.timeout) clearTimeout(callState.timeout);
+    if(callState.timer) clearInterval(callState.timer);
+    (callState.unsubs || []).forEach(u => { try{u();}catch(e){} });
+    if(callState.localStream) callState.localStream.getTracks().forEach(t => t.stop());
+    if(callState.pc){ try{callState.pc.close();}catch(e){} }
+  }
+  if(incomingCall && incomingCall.unsub){ try{incomingCall.unsub();}catch(e){} }
+  const audio = $("remoteAudio");
+  if(audio){ try{audio.pause();}catch(e){} audio.srcObject = null; }
+  ["remoteVideo","localVideo"].forEach(id => {
+    const v = $(id);
+    if(v){ try{v.pause();}catch(e){} v.srcObject = null; }
+  });
+  $("videoWrap").classList.remove("on");
+  $("callAvatar").style.display = "flex";
+  $("callModal").classList.remove("on");
+  callState = null; incomingCall = null;
+  if(message) alert(message);
+}
+async function getCallMedia(callType){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    throw new Error("media-unsupported");
+  return navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true},
+    video: callType === "video"
+      ? {facingMode:"user", width:{ideal:640}, height:{ideal:480}}
+      : false
+  });
+}
+function showLocalVideo(stream){
+  const v = $("localVideo");
+  if(v && stream.getVideoTracks().length){
+    v.srcObject = stream;
+    v.play().catch(() => {});
+  }
+}
+function makePeer(role, callId, localStream){
+  const pc = new RTCPeerConnection(rtcConfig);
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.ontrack = e => {
+    const stream = e.streams[0];
+    const audio = $("remoteAudio");
+    audio.srcObject = stream;
+    audio.play().catch(() => {});
+    if(stream.getVideoTracks().length){
+      const v = $("remoteVideo");
+      v.srcObject = stream;
+      v.play().catch(() => {});
+    }
+  };
+  const candName = role === "caller" ? "callerCandidates" : "calleeCandidates";
+  pc.onicecandidate = e => {
+    if(e.candidate){
+      addDoc(collection(db, "calls", callId, candName),
+        {candidate:e.candidate.toJSON(), createdAt:serverTimestamp()}).catch(() => {});
+    }
+  };
+  pc.onconnectionstatechange = () => {
+    if(!callState || callState.pc !== pc) return;
+    if(pc.connectionState === "connected"){ setCallStatus("🟢 സംസാരിക്കാം"); startCallTimer(); }
+    else if(pc.connectionState === "connecting") setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+    else if(pc.connectionState === "failed") setCallStatus("⚠️ ബന്ധം കിട്ടിയില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും വിളിക്കൂ.");
+    else if(pc.connectionState === "disconnected") setCallStatus("⚠️ ബന്ധം മുറിഞ്ഞു...");
+  };
+  return pc;
+}
+function listenRemoteCandidates(callId, candName){
+  return onSnapshot(collection(db, "calls", callId, candName), snap => {
+    snap.docChanges().forEach(async ch => {
+      if(ch.type !== "added" || !callState) return;
+      const c = ch.doc.data().candidate;
+      if(!c) return;
+      if(callState.pc && callState.pc.remoteDescription){
+        try{ await callState.pc.addIceCandidate(new RTCIceCandidate(c)); }catch(e){}
+      }else if(callState){
+        callState.pendingCandidates.push(c);
+      }
+    });
+  }, () => {});
+}
+async function flushCandidates(){
+  if(!callState || !callState.pc || !callState.pc.remoteDescription) return;
+  const list = callState.pendingCandidates.splice(0);
+  for(const c of list){
+    try{ await callState.pc.addIceCandidate(new RTCIceCandidate(c)); }catch(e){}
+  }
+}
+function callTargetError(target){
+  if(me.banned) return "🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Call ചെയ്യാൻ കഴിയില്ല.";
+  if(!target) return "ആദ്യം ഒരു user-ന്റെ profile തുറക്കൂ.";
+  if(target.uid === me.uid) return "സ്വയം call ചെയ്യാൻ കഴിയില്ല.";
+  if(!auth.currentUser) return "Voice call ചെയ്യാൻ Google login ചെയ്യൂ, അല്ലെങ്കിൽ Guest ആയി വീണ്ടും കയറൂ. Firebase Console-ൽ Anonymous enable ചെയ്താൽ Guest-നും call കിട്ടും.";
+  if(!target.uid || String(target.uid).startsWith("guest-"))
+    return "ഈ user പഴയ Guest രീതിയിലാണ്. അവർ Google login ചെയ്യുകയോ Guest ആയി വീണ്ടും കയറുകയോ ചെയ്താൽ call ചെയ്യാം.";
+  if(callState || incomingCall) return "ഇപ്പോൾ ഒരു call നടക്കുന്നുണ്ട്.";
+  return "";
+}
+async function startCall(callType){
+  const target = profileTarget ? {...profileTarget} : null;
+  const problem = callTargetError(target);
+  if(problem){ alert(problem); return; }
+  closeProfile();
+  showCallUI(target, callType === "video" ? "📹 Camera / Mic അനുവാദം ചോദിക്കുന്നു..." : "🎙️ Mic അനുവാദം ചോദിക്കുന്നു...", false, callType);
+  const callRef = doc(collection(db, "calls"));
+  callState = {id:callRef.id, role:"caller", other:target, callType, facing:"user", pc:null,
+               localStream:null, unsubs:[], pendingCandidates:[], timer:null, timeout:null};
+  try{
+    const stream = await getCallMedia(callType);
+    if(!callState) { stream.getTracks().forEach(t => t.stop()); return; }
+    callState.localStream = stream;
+    showLocalVideo(stream);
+    const pc = makePeer("caller", callRef.id, stream);
+    callState.pc = pc;
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await setDoc(callRef, {
+      callerUid:me.uid, callerName:me.name, callerIcon:me.icon || "🔥",
+      calleeUid:target.uid, calleeName:target.name || "User",
+      participants:[me.uid, target.uid],
+      callType,
+      status:"ringing",
+      offer:{type:offer.type, sdp:offer.sdp},
+      createdAt:serverTimestamp(), updatedAt:serverTimestamp()
+    });
+    setCallStatus("📞 വിളിക്കുന്നു... അവർ app തുറന്നിരിക്കണം");
+    callState.unsubs.push(onSnapshot(callRef, async snap => {
+      if(!callState || !snap.exists()) return;
+      const d = snap.data();
+      if(d.answer && pc && !pc.remoteDescription){
+        try{
+          await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+          await flushCandidates();
+          setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+        }catch(e){}
+      }
+      if(d.status === "accepted") setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+      else if(d.status === "rejected") cleanupCall("❌ അവർ call എടുത്തില്ല.");
+      else if(d.status === "ended") cleanupCall("📞 Call അവസാനിച്ചു.");
+    }, () => {}));
+    callState.unsubs.push(listenRemoteCandidates(callRef.id, "calleeCandidates"));
+    callState.timeout = setTimeout(async () => {
+      if(callState && callState.id === callRef.id){
+        try{ await updateDoc(callRef, {status:"missed", updatedAt:serverTimestamp()}); }catch(e){}
+        cleanupCall("📞 മറുപടി കിട്ടിയില്ല. അവർ TheeApp തുറന്നിരിക്കുമ്പോൾ വീണ്ടും വിളിക്കൂ.");
+      }
+    }, 45000);
+  }catch(e){
+    const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+    cleanupCall(denied
+      ? "🎙️ അനുവാദം കിട്ടിയില്ല. Browser-ൽ microphone / camera Allow ചെയ്യൂ."
+      : "📞 Call തുടങ്ങാൻ കഴിഞ്ഞില്ല. പുതിയ Firestore rules Publish ചെയ്തോ എന്ന് നോക്കൂ.");
+  }
+}
+window.startVoiceCall = () => startCall("voice");
+window.startVideoCall = () => startCall("video");
+window.callDMTarget = () => {
+  if(!dmTarget) return;
+  profileTarget = {...dmTarget};
+  window.startVoiceCall();
+};
+window.videoCallDMTarget = () => {
+  if(!dmTarget) return;
+  profileTarget = {...dmTarget};
+  window.startVideoCall();
+};
+function listenIncomingCalls(){
+  if(!auth.currentUser || incomingListeningUid === me.uid) return;
+  incomingListeningUid = me.uid;
+  onSnapshot(query(collection(db, "calls"), where("participants", "array-contains", me.uid)), snap => {
+    const ringing = snap.docs.map(d => ({id:d.id, ...d.data()}))
+      .filter(c => c.status === "ringing" && c.calleeUid === me.uid)
+      .sort((a,b) => (tsDate(b.createdAt)?.getTime() || Date.now()) -
+                     (tsDate(a.createdAt)?.getTime() || Date.now()));
+    for(const c of ringing){
+      if(handledCalls.has(c.id)) continue;
+      const age = Date.now() - (tsDate(c.createdAt)?.getTime() || Date.now());
+      if(age > 60000){ handledCalls.add(c.id); continue; }
+      if(callState || incomingCall){
+        handledCalls.add(c.id);
+        updateDoc(doc(db, "calls", c.id),
+          {status:"rejected", updatedAt:serverTimestamp()}).catch(() => {});
+        continue;
+      }
+      handledCalls.add(c.id);
+      incomingCall = c;
+      showCallUI({name:c.callerName || "TheeApp user", icon:c.callerIcon || "🔥", photo:""},
+                 c.callType === "video" ? "📹 Video call വരുന്നു..." : "📞 Voice call വരുന്നു...",
+                 true, c.callType || "voice");
+      startRing();
+      incomingCall.unsub = onSnapshot(doc(db, "calls", c.id), s => {
+        if(!incomingCall || callState) return;
+        if(!s.exists() || s.data().status !== "ringing")
+          cleanupCall("📞 Call അവസാനിച്ചു.");
+      }, () => {});
+      break;
+    }
+  }, () => {});
+}
+window.acceptCall = async () => {
+  if(!incomingCall || callState) return;
+  const c = incomingCall;
+  stopRing();
+  if(incomingCall.unsub){ try{incomingCall.unsub();}catch(e){} }
+  const other = {uid:c.callerUid, name:c.callerName || "TheeApp user",
+                 icon:c.callerIcon || "🔥", photo:""};
+  const callType = c.callType || "voice";
+  showCallUI(other, callType === "video" ? "📹 Camera / Mic അനുവാദം ചോദിക്കുന്നു..." : "🎙️ Mic അനുവാദം ചോദിക്കുന്നു...", false, callType);
+  callState = {id:c.id, role:"callee", other, callType, facing:"user", pc:null, localStream:null,
+               unsubs:[], pendingCandidates:[], timer:null, timeout:null};
+  incomingCall = null;
+  try{
+    const stream = await getCallMedia(callType);
+    if(!callState){ stream.getTracks().forEach(t => t.stop()); return; }
+    callState.localStream = stream;
+    showLocalVideo(stream);
+    const pc = makePeer("callee", c.id, stream);
+    callState.pc = pc;
+    callState.unsubs.push(listenRemoteCandidates(c.id, "callerCandidates"));
+    await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+    await flushCandidates();
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await updateDoc(doc(db, "calls", c.id), {
+      status:"accepted",
+      answer:{type:answer.type, sdp:answer.sdp},
+      updatedAt:serverTimestamp()
+    });
+    setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
+    callState.unsubs.push(onSnapshot(doc(db, "calls", c.id), snap => {
+      if(!callState || !snap.exists()) return;
+      const st = snap.data().status;
+      if(st === "ended" || st === "missed") cleanupCall("📞 Call അവസാനിച്ചു.");
+    }, () => {}));
+  }catch(e){
+    const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+    try{ await updateDoc(doc(db, "calls", c.id),
+      {status:"rejected", updatedAt:serverTimestamp()}); }catch(x){}
+    cleanupCall(denied
+      ? "🎙️ അനുവാദം കിട്ടിയില്ല. Browser-ൽ microphone / camera Allow ചെയ്യൂ."
+      : "📞 Call എടുക്കാൻ കഴിഞ്ഞില്ല. പുതിയ Firestore rules Publish ചെയ്തോ എന്ന് നോക്കൂ.");
+  }
+};
+window.endCall = async () => {
+  if(incomingCall && !callState){
+    const id = incomingCall.id;
+    cleanupCall("");
+    try{ await updateDoc(doc(db, "calls", id),
+      {status:"rejected", updatedAt:serverTimestamp()}); }catch(e){}
+    return;
+  }
+  if(!callState){ cleanupCall(""); return; }
+  const id = callState.id;
+  cleanupCall("");
+  try{ await updateDoc(doc(db, "calls", id),
+    {status:"ended", updatedAt:serverTimestamp()}); }catch(e){}
+};
+window.toggleMute = () => {
+  if(!callState || !callState.localStream) return;
+  const tracks = callState.localStream.getAudioTracks();
+  if(!tracks.length) return;
+  const on = !tracks[0].enabled;
+  tracks.forEach(t => t.enabled = on);
+  $("muteCallBtn").textContent = on ? "🔇 Mute" : "🎙️ Unmute";
+  setCallStatus(on ? "🟢 സംസാരിക്കാം" : "🔇 നിങ്ങളുടെ ശബ്ദം നിർത്തിയിരിക്കുന്നു");
+};
+window.toggleCamera = () => {
+  if(!callState || !callState.localStream) return;
+  const tracks = callState.localStream.getVideoTracks();
+  if(!tracks.length) return;
+  const on = !tracks[0].enabled;
+  tracks.forEach(t => t.enabled = on);
+  $("cameraCallBtn").textContent = on ? "📹 Camera off" : "📹 Camera on";
+  setCallStatus(on ? "🟢 സംസാരിക്കാം" : "📹 Camera നിർത്തിയിരിക്കുന്നു");
+};
+window.switchCamera = async () => {
+  if(!callState || !callState.pc || !callState.localStream) return;
+  const old = callState.localStream.getVideoTracks()[0];
+  if(!old) return;
+  const nextFacing = callState.facing === "user" ? "environment" : "user";
+  try{
+    const fresh = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:nextFacing, width:{ideal:640}, height:{ideal:480}},
+      audio:false
+    });
+    const track = fresh.getVideoTracks()[0];
+    const sender = callState.pc.getSenders().find(s => s.track && s.track.kind === "video");
+    if(sender) await sender.replaceTrack(track);
+    callState.localStream.removeTrack(old);
+    old.stop();
+    callState.localStream.addTrack(track);
+    callState.facing = nextFacing;
+    showLocalVideo(callState.localStream);
+  }catch(e){
+    alert("📹 ഈ ഫോണിൽ camera മാറ്റാൻ കഴിഞ്ഞില്ല.");
+  }
+};
+window.addEventListener("beforeunload", () => {
+  if(callState){
+    try{ updateDoc(doc(db, "calls", callState.id),
+      {status:"ended", updatedAt:serverTimestamp()}); }catch(e){}
+  }
+});
 
 
 // ===== Admin =====
