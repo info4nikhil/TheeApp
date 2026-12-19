@@ -1640,11 +1640,6 @@ window.askAi = async () => {
   aiHistory.push({role:"user", content:q}); aiSave(); renderAi();
   const local = aiLocal(q);
   if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
-  const since = Date.now() - aiLastAt;
-  if(aiLastAt && since < 45000){
-    const waitMsg = "⏳ ഒരു ചോദ്യത്തിന് ശേഷം അടുത്ത ചോദ്യത്തിന് " + Math.ceil((45000 - since) / 1000) + " സെക്കൻഡ് കൂടി കാത്തിരിക്കൂ. Features, ആശംസ, തമാശ, കണക്ക് എന്നിവ ഇപ്പോഴും ഉടൻ കിട്ടും.";
-    aiHistory.push({role:"assistant", content:waitMsg}); aiSave(); renderAi(); return;
-  }
   aiLastAt = Date.now();
   aiBusy = true;
   const box = $("aiMsgs");
@@ -1653,7 +1648,7 @@ window.askAi = async () => {
   if(box){ box.appendChild(wait); box.scrollTop = box.scrollHeight; }
   let ans;
   try{ ans = await aiFetch(q); }
-  catch(e){ ans = "😔 ക്ഷമിക്കണം, ഇപ്പോൾ AI-യെ കിട്ടുന്നില്ല. Internet ഉണ്ടോ എന്ന് നോക്കി കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ."; }
+  catch(e){ ans = "😔 ക്ഷമിക്കണം, ഇപ്പോൾ AI-യെ കിട്ടുന്നില്ല (" + (e && e.message ? e.message : "error") + "). Internet നോക്കി വീണ്ടും ചോദിക്കൂ."; }
   aiBusy = false;
   aiHistory.push({role:"assistant", content:ans}); aiSave(); renderAi();
 };
