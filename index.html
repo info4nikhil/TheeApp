@@ -253,7 +253,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div class="aihead">
       <div class="aiavatar">🤖</div>
       <div><h3 style="margin:0">TheeApp AI</h3>
-      <small style="opacity:.85">⚡ Nemotron 3.5 Super AI • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
+      <small style="opacity:.85">⚡ Ultra AI — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
     </div>
     <div class="chips" id="aiModes">
       <button onclick="setAiMode('chat',this)">💬 ചോദ്യം</button>
@@ -1602,7 +1602,7 @@ async function aiFetch(q){
     return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. " + (isFinite(wait) && wait > 0 ? wait : 45) + " സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
   };
   // ഏറ്റവും പുതിയ powerful free AI മോഡലുകൾ, ഒന്നിന് പിറകെ ഒന്നായി ശ്രമിക്കും
-  const AI_MODELS = ["nvidia/nemotron-3.5-super-vl:free", "kilo-auto/free", "openrouter/free"];
+  const AI_MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "kilo-auto/free", "openrouter/free"];
   for(const model of AI_MODELS){
     try{
       const kCtrl = new AbortController();
