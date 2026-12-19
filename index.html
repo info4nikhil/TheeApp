@@ -1609,7 +1609,22 @@ async function aiFetch(q){
       body: JSON.stringify({model:"openai-fast", messages:msgs})
     });
     clearTimeout(timer);
-    if(r.status === 402 || r.status === 429) return busy(r);
+    if(r.status === 402 || r.status === 429){
+      const waitSec = Math.min(parseInt(r.headers.get("Retry-After") || "45", 10) || 45, 50);
+      const w = $("aiWait");
+      if(w) w.textContent = "🤖 AI തിരക്കിലാണ്, " + waitSec + " സെക്കൻഡ് കഴിഞ്ഞ് ഞാൻ തന്നെ വീണ്ടും ശ്രമിക്കാം...";
+      await new Promise(res => setTimeout(res, waitSec * 1000));
+      const rRetry = await fetch("https://text.pollinations.ai/openai", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({model:"openai-fast", messages:msgs})
+      });
+      if(rRetry.status === 402 || rRetry.status === 429) return busy(rRetry);
+      if(!rRetry.ok) throw new Error("ai " + rRetry.status);
+      const dRetry = await rRetry.json();
+      const aRetry = dRetry && dRetry.choices && dRetry.choices[0] && dRetry.choices[0].message && dRetry.choices[0].message.content;
+      if(aRetry && String(aRetry).trim()) return String(aRetry).trim();
+      throw new Error("empty");
+    }
     if(!r.ok) throw new Error("ai " + r.status);
     const data = await r.json();
     const ans = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
