@@ -2,6 +2,9 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://api.kilo.ai" crossorigin>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.kilo.ai https://text.pollinations.ai; frame-src https://accounts.google.com https://theeapp-new.firebaseapp.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
 
@@ -472,7 +475,7 @@ function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limitToLast, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
 const auth = getAuth(app), db = getFirestore(app);
@@ -880,7 +883,7 @@ window.checkInStreak = () => {
 
 function listenAll(){
   if(!listening.messages){
-    listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt")), s => {
+    listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt"), limitToLast(50)), s => {
       const docs = s.docs.map(d => ({id:d.id, ...d.data()}));
       if(!firstMsgLoad && currentPage !== "chats" && docs.length > lastMsgTotal){
         unread += docs.slice(lastMsgTotal).filter(m => m.uid !== me.uid).length;
@@ -894,7 +897,7 @@ function listenAll(){
     }, () => chatErr("മെസേജുകൾ ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് / Firestore rules നോക്കൂ."));
   }
   if(!listening.stories){
-    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt")), s => {
+    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt"), limitToLast(50)), s => {
       allStories = s.docs.map(d => ({id:d.id, ...d.data()})); renderStories();
     }, () => {});
   }
@@ -904,7 +907,7 @@ function listenAll(){
     }, () => {});
   }
   if(!listening.reactions){
-    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt")), s => {
+    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt"), limitToLast(200)), s => {
       allReactions = s.docs.map(d => ({id:d.id, ...d.data()}));
       window.renderMessages(); renderStories(); renderWishes();
     }, () => {});
