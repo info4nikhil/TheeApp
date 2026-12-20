@@ -269,7 +269,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div class="aihead">
       <div class="aiavatar">🤖</div>
       <div><h3 style="margin:0">TheeApp AI</h3>
-      <small style="opacity:.85">⚡ Ultra AI 2.0 — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
+      <small style="opacity:.85">⚡ Ultra AI 99.0 — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
     </div>
     <div class="chips" id="aiModes">
       <button onclick="setAiMode('chat',this)">💬 ചോദ്യം</button>
@@ -280,6 +280,12 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
       <button onclick="setAiMode('advice',this)">💡 ഉപദേശം</button>
     </div>
+    <div class="chips" id="aiPersona">
+      <button onclick="setAiPersona('friend',this)">😊 സൗഹൃദം</button>
+      <button onclick="setAiPersona('teacher',this)">👨‍🏫 അധ്യാപകൻ</button>
+      <button onclick="setAiPersona('funny',this)">😂 തമാശക്കാരൻ</button>
+      <button onclick="exportAiChat()">⬇️ Chat save</button>
+    </div>
     <div class="chips">
       <button onclick="askAiChip('TheeApp-ൽ എന്തൊക്കെ features ഉണ്ട്?')">🔥 Features</button>
       <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ആശംസ</button>
@@ -287,6 +293,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: ക്രിസ്മസ് ട്രീക്ക് അടുത്ത് തീ ലോഗോ ഉള്ള ഫോൺ')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
       <button onclick="askAiChip('ഒരു ശക്തമായ password ഉണ്ടാക്കി തരൂ')">🔐 Password</button>
       <button onclick="askAiChip('നാണയം എറിയൂ')">🪙 നാണയം</button>
+      <button onclick="askAiChip('ഇന്നത്തെ ചിന്ത പറയൂ')">🌅 ഇന്നത്തെ ചിന്ത</button>
     </div>
     <div id="aiMsgs"></div>
     <div style="display:flex;gap:8px">
@@ -384,12 +391,26 @@ window.renderMessages = window.react = window.deletePost = window.setReply = win
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
-window.askAi = window.regenAi = () => {
+window.askAi = window.setAiPersona = window.exportAiChat = window.regenAi = () => {
   const lastUser = [...aiHistory].reverse().find(m => m.role === "user");
   if(!lastUser) return;
   if(aiHistory.length && aiHistory[aiHistory.length-1].role === "assistant") aiHistory.pop();
   aiSave(); renderAi();
   const input = $("aiInput"); if(input){ input.value = lastUser.content; window.askAi(); }
+};
+let aiPersona = localStorage.getItem("thee_ai_persona") || "friend";
+window.setAiPersona = (name, btn) => {
+  aiPersona = name;
+  try{ localStorage.setItem("thee_ai_persona", name); }catch(e){}
+  document.querySelectorAll("#aiPersona button").forEach(b => b.classList.remove("sel"));
+  if(btn) btn.classList.add("sel");
+};
+window.exportAiChat = () => {
+  const txt = aiHistory.map(m => (m.role === "user" ? "ഞാൻ: " : "Ultra AI: ") + m.content).join("\n\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
+  a.download = "TheeApp-AI-chat.txt"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
 window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.acceptCall = window.endCall = window.toggleMute =
@@ -1509,7 +1530,11 @@ function renderAi(){
     const acts = m.role === "assistant"
       ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
         '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
-        (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' : "";
+        (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' +
+        (i === aiHistory.length - 1
+          ? '<div class="aiactions"><button onclick="askAiChip(\'കൂടുതൽ വിശദീകരിക്കൂ\')">➕ വിശദീകരിക്കൂ</button>' +
+            '<button onclick="askAiChip(\'ഒരു ഉദാഹരണം തരൂ\')">💡 ഉദാഹരണം</button>' +
+            '<button onclick="askAiChip(\'ചുരുക്കി പറയൂ\')">✂️ ചുരുക്കൂ</button></div>' : "") : "";
     return '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
       (m.role === "user" ? "" : "🤖 ") + body + acts + "</div>";
   }).join("");
@@ -1537,7 +1562,15 @@ window.speakAi = i => {
   const m = aiHistory[i]; if(!m) return;
   try{
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(m.content.replace(/\[img\]\S+/, "ചിത്രം"));
+    // ശബ്ദത്തിൽ ഇമോജികളും ചിഹ്നങ്ങളും വേണ്ട, ശുദ്ധമായ വാക്കുകൾ മാത്രം
+    const clean = m.content
+      .replace(/Thee\s*App/gi, "തീ ആപ്പ്")
+      .replace(/Ultra AI( \d+\.\d+)?/gi, "")
+      .replace(/\[img\]\S+/g, "ചിത്രം")
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
+      .replace(/[#*_`>~|\\]/g, "")
+      .replace(/\s+/g, " ").trim();
+    const u = new SpeechSynthesisUtterance(clean);
     u.lang = /[\u0D00-\u0D7F]/.test(m.content) ? "ml-IN" : "en-IN";
     speechSynthesis.speak(u);
   }catch(e){ alert("ഈ ഫോണിൽ ശബ്ദം കേൾപ്പിക്കാൻ കഴിയില്ല."); }
@@ -1594,6 +1627,16 @@ function aiLocal(q){
     rnd.forEach(n => pw += chars[n % chars.length]);
     return "🔐 നിങ്ങളുടെ പുതിയ password:\n" + pw + "\nഇത് സുരക്ഷിതമായി സൂക്ഷിക്കൂ, ആരോടും പറയരുത്.";
   }
+  if(low.includes("ഇന്നത്തെ ചിന്ത") || low.includes("daily thought")){
+    const thoughts = ["🔥 തീ പോലെ മുന്നോട്ട് പോകൂ, തടസ്സങ്ങൾ വഴി മാറും.",
+      "🌅 ഓരോ ദിവസവും പുതിയ തുടക്കമാണ്.",
+      "❤️ സ്നേഹം പങ്കിടുമ്പോൾ അത് കൂടുകയേ ഉള്ളൂ.",
+      "🎄 ക്രിസ്മസ് അടുത്തു, സന്തോഷം പടർത്തൂ.",
+      "💪 ചെറിയ ചുവടുകൾ വലിയ വിജയത്തിലേക്ക് നയിക്കും.",
+      "😊 ഒരു പുഞ്ചിരി ആരുടെയെങ്കിലും ദിവസം മാറ്റാം.",
+      "⭐ നിങ്ങൾ വിചാരിക്കുന്നതിലും ശക്തനാണ് നിങ്ങൾ."];
+    return thoughts[new Date().getDate() % thoughts.length];
+  }
   if(low.includes("നാണയം") || low.includes("coin"))
     return Math.random() < 0.5 ? "🪙 തല (Heads) വന്നു!" : "🪙 വാൽ (Tails) വന്നു!";
   if(low.includes("പകിട") || low.includes("dice"))
@@ -1606,7 +1649,7 @@ function aiLocal(q){
   }
   if(low.startsWith("ഓർമ്മിക്കൂ") || low.startsWith("remember ")){
     const fact = t.replace(/^ഓർമ്മിക്കൂ:?\s*/,"").replace(/^remember:?\s*/i,"").trim();
-    if(fact){ try{ localStorage.setItem("thee_ai_memory", fact); }catch(e){}
+    if(fact){ try{ const old = localStorage.getItem("thee_ai_memory"); localStorage.setItem("thee_ai_memory", old ? old + "; " + fact : fact); }catch(e){}
       return "🧠 ഓർമ്മിച്ചു: " + fact + "\nഇനി ചോദ്യങ്ങൾക്ക് ഉത്തരം പറയുമ്പോൾ ഇത് ഓർക്കും."; }
   }
   if(low.includes("എന്താണ് ഓർമ്മ") || low.includes("what do you remember")){
@@ -1627,35 +1670,73 @@ function aiLocal(q){
 async function aiFetch(q){
   const system = "You are TheeApp AI, the friendly AI assistant inside TheeApp, a Malayalam Christmas chat app. " +
     "Answer in the same language as the user; if the user writes Malayalam, answer in Malayalam script. " +
-    "Be accurate and clear. If you are not sure, say so instead of guessing. Use headings, bullet points and bold for important parts when helpful. " +
+    "MALAYALAM RULES: Use only correct, natural Malayalam. Check the spelling and grammar of every Malayalam word before answering. Use simple, common Malayalam words that ordinary people use. Do not mix English words, Manglish, Hindi or any other language or script into Malayalam sentences, except names like TheeApp and Ultra AI. Do not invent words. If you are unsure of a Malayalam word, use a simpler correct Malayalam word instead. " +
+    "Persona: " + ({friend:"warm and friendly like a close friend. ", teacher:"patient teacher, explain step by step. ", funny:"funny and playful, add light humour. "}[aiPersona] || "") + "Think carefully step by step before answering hard questions. Be accurate and clear. If you are not sure, say so instead of guessing. Use headings, bullet points and bold for important parts when helpful. " +
     (AI_MODES[aiMode] || "") +
     "TheeApp features: Thee Chat, Stories, Personal Message, Voice Call, Video Call, Profile, TheeApp AI. Website: www.theeapp.vercel.app. " +
     "Never claim to be Muse or Meta AI. " + (function(){ try{ const m = localStorage.getItem("thee_ai_memory"); return m ? "Remember about this user: " + m + ". " : ""; }catch(e){ return ""; } })() + "Today's date: " + new Date().toDateString() + ".";
   const clean = aiHistory.filter(m => !/^(⏳|😔)/.test(m.content));
   const msgs = [{role:"system", content:system}]
-    .concat(clean.slice(-8).map(m => ({role:m.role, content:m.content})));
+    .concat(clean.slice(-24).map(m => ({role:m.role, content:m.content})));
   const busy = r => {
     const wait = parseInt(r.headers.get("Retry-After") || "45", 10);
     return "⏳ AI ഇപ്പോൾ തിരക്കിലാണ്. " + (isFinite(wait) && wait > 0 ? wait : 45) + " സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ചോദിക്കൂ.";
   };
-  // ഏറ്റവും പുതിയ powerful free AI മോഡലുകൾ, ഒന്നിന് പിറകെ ഒന്നായി ശ്രമിക്കും
-  const AI_MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "prime-intellect/intellect-4:free", "nvidia/nemotron-3.5-super-vl:free", "kilo-auto/free", "openrouter/free"];
-  for(const model of AI_MODELS){
+  // Ultra AI 3.0: ഉത്തരം വാക്ക് വാക്കായി live ആയി കാണിക്കും
+  try{
+    const sCtrl = new AbortController();
+    const sTimer = setTimeout(() => sCtrl.abort(), 60000);
+    const sr = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json"}, signal:sCtrl.signal,
+      body: JSON.stringify({model:"nvidia/nemotron-3.5-super-vl:free", messages:msgs, stream:true})
+    });
+    if(sr.ok && sr.body){
+      const reader = sr.body.getReader(), decoder = new TextDecoder();
+      let buf = "", full = "";
+      const w = $("aiWait");
+      while(true){
+        const {done, value} = await reader.read();
+        if(done) break;
+        buf += decoder.decode(value, {stream:true});
+        const lines = buf.split("\n"); buf = lines.pop();
+        for(const line of lines){
+          const t = line.trim();
+          if(!t.startsWith("data:")) continue;
+          const data = t.slice(5).trim();
+          if(data === "[DONE]") continue;
+          try{
+            const j = JSON.parse(data);
+            const piece = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            if(piece){ full += piece; if(w) w.textContent = "🤖 " + full; }
+          }catch(e){}
+        }
+      }
+      clearTimeout(sTimer);
+      if(full.trim()) return full.trim();
+    }
+    clearTimeout(sTimer);
+  }catch(e){}
+  // Powerful + Speed: വലിയ മോഡലുകൾ ഒരുമിച്ച് ശ്രമിക്കും, ആദ്യം ഉത്തരം തരുന്നത് എടുക്കും
+  const AI_MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "prime-intellect/intellect-4:free",
+    "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free",
+    "upstage/solar-mini-4-5-free", "kilo-auto/free", "openrouter/free"];
+  const tryModel = async model => {
+    const kCtrl = new AbortController();
+    const kTimer = setTimeout(() => kCtrl.abort(), 45000);
     try{
-      const kCtrl = new AbortController();
-      const kTimer = setTimeout(() => kCtrl.abort(), 60000);
       const kr = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
         method:"POST", headers:{"Content-Type":"application/json"}, signal:kCtrl.signal,
         body: JSON.stringify({model:model, messages:msgs})
       });
       clearTimeout(kTimer);
-      if(kr.ok){
-        const kd = await kr.json();
-        const ka = kd && kd.choices && kd.choices[0] && kd.choices[0].message && kd.choices[0].message.content;
-        if(ka && String(ka).trim()) return String(ka).trim();
-      }
-    }catch(e){}
-  }
+      if(!kr.ok) throw new Error("busy");
+      const kd = await kr.json();
+      const ka = kd && kd.choices && kd.choices[0] && kd.choices[0].message && kd.choices[0].message.content;
+      if(ka && String(ka).trim()) return String(ka).trim();
+      throw new Error("empty");
+    }catch(e){ clearTimeout(kTimer); throw e; }
+  };
+  try{ return await Promise.any(AI_MODELS.map(tryModel)); }catch(e){}
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 35000);
   try{
