@@ -349,6 +349,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <h4>👥 Users</h4><div id="adminUsers"></div>
     <h4>🚫 Banned users</h4><div id="adminBanned"></div>
     <h4>💬 Messages</h4><div id="adminMsgs"></div>
+    <h4>⏳ അംഗീകാരം കാത്തിരിക്കുന്ന ഫോട്ടോ Stories</h4><div id="adminPendingStories"></div>
     <h4>⭕ Stories</h4><div id="adminStories"></div>
     <h4>🎁 Wishes</h4><div id="adminWishes"></div>
     <h4>🔐 Firestore Rules</h4>
@@ -454,7 +455,7 @@ window.exportAiChat = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
-window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
+window.copyRules = window.renderAdmin = window.approveStory = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
 <script type="module">
@@ -780,7 +781,7 @@ window.cancelReply = () => { replyToText = ""; $("replyBar").style.display = "no
 
 function renderStories(){
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const list = allStories.filter(st => { const d = tsDate(st.createdAt); return !d || d.getTime() >= cutoff; });
+  const list = allStories.filter(st => { const d = tsDate(st.createdAt); return (!d || d.getTime() >= cutoff) && (st.status !== "pending" || st.uid === me.uid); });
   const seen = new Set(), people = [];
   list.slice().reverse().forEach(st => {
     const key = st.uid || st.name || st.id;
@@ -947,10 +948,18 @@ window.pickStoryPhoto = e => {
 window.addStory = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("storyText");
-  const t = input.value.trim().slice(0,500); if(!t) return;
-  input.value = "";
-  try{ await addDoc(collection(db, "thee_stories"), {text:t, name:me.name, icon:me.icon, bg:storyBg, uid:me.uid, photo:storyPhoto || "", createdAt:serverTimestamp()}); }
-  catch(e){ input.value = t; alert("Story സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
+  const photo = storyPhoto || "";
+  const t = input.value.trim().slice(0,500) || (photo ? "📷" : "");
+  if(!t) return;
+  input.value = ""; storyPhoto = "";
+  const sp = $("storyPhotoPreview"); if(sp) sp.style.display = "none";
+  const box = $("storyComposer"); if(box) box.style.display = "none";
+  try{
+    await addDoc(collection(db, "thee_stories"),
+      {text:t, name:me.name, icon:me.icon, bg:storyBg, uid:me.uid,
+       photo:photo, status:photo ? "pending" : "approved", createdAt:serverTimestamp()});
+    if(photo) alert("⏳ ഫോട്ടോ story Admin അംഗീകരിച്ചാൽ എല്ലാവർക്കും കാണും.");
+  }catch(e){ input.value = t === "📷" ? "" : t; alert("Story സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
 };
 window.addWish = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
@@ -1711,8 +1720,20 @@ window.renderAdmin = () => {
       <button onclick="deletePost('${col}','${m.id}')">🗑</button></div>`).join("")
     || `<div class="empty">ഇല്ല.</div>`;
   $("adminMsgs").innerHTML = postList(allMessages, "messages");
-  $("adminStories").innerHTML = postList(allStories, "thee_stories");
+  $("adminStories").innerHTML = postList(allStories.filter(x => x.status !== "pending"), "thee_stories");
+  const pend = allStories.filter(x => x.status === "pending");
+  $("adminPendingStories").innerHTML = pend.length ? pend.slice().reverse().map(m => `
+      <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
+      ${m.photo ? `<br><img src="${esc(m.photo)}" alt="" style="width:120px;border-radius:12px;margin-top:6px">` : ""}
+      <br><small>${esc(timeAgo(m.createdAt))}</small></span>
+      <span><button onclick="approveStory('${m.id}')">✅ അംഗീകരിക്കൂ</button>
+      <button onclick="deletePost('thee_stories','${m.id}')">❌ വേണ്ട</button></span></div>`).join("")
+    : `<div class="empty">കാത്തിരിക്കുന്ന ഫോട്ടോ story ഇല്ല.</div>`;
   $("adminWishes").innerHTML = postList(allWishes, "thee_wishes");
+};
+window.approveStory = async id => {
+  try{ await updateDoc(doc(db, "thee_stories", id), {status:"approved"}); alert("✅ Story അംഗീകരിച്ചു"); }
+  catch(e){ alert("അംഗീകരിക്കാൻ കഴിഞ്ഞില്ല. നിങ്ങളുടെ Google email HTML-ലും rules-ലും ഇട്ട് Publish ചെയ്തോ എന്ന് നോക്കൂ."); }
 };
 window.banUser = async id => {
   const u = adminUsers.find(x => x.id === id);
