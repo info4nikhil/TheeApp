@@ -320,31 +320,12 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div class="aihead">
       <div class="aiavatar">🤖</div>
       <div><h3 style="margin:0">TheeApp AI</h3>
-      <small style="opacity:.85">⚡ Ultra AI 99.0 — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
-    </div>
-    <div class="chips" id="aiModes">
-      <button onclick="setAiMode('chat',this)">💬 ചോദ്യം</button>
-      <button onclick="setAiMode('write',this)">✍️ എഴുത്ത്</button>
-      <button onclick="setAiMode('study',this)">📚 പഠനം</button>
-      <button onclick="setAiMode('story',this)">📖 കഥ/തമാശ</button>
-      <button onclick="setAiMode('translate',this)">🌐 വിവർത്തനം</button>
-      <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
-      <button onclick="setAiMode('advice',this)">💡 ഉപദേശം</button>
-    </div>
-    <div class="chips" id="aiPersona">
-      <button onclick="setAiPersona('friend',this)">😊 സൗഹൃദം</button>
-      <button onclick="setAiPersona('teacher',this)">👨‍🏫 അധ്യാപകൻ</button>
-      <button onclick="setAiPersona('funny',this)">😂 തമാശക്കാരൻ</button>
-      <button onclick="exportAiChat()">⬇️ Chat save</button>
+      <small style="opacity:.85">⚡ Ultra AI 2K27 🔥</small></div>
     </div>
     <div class="chips">
-      <button onclick="askAiChip('TheeApp-ൽ എന്തൊക്കെ features ഉണ്ട്?')">🔥 Features</button>
+      <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
       <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ആശംസ</button>
-      <button onclick="askAiChip('ഒരു തമാശ പറയൂ')">😂 തമാശ</button>
       <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: ക്രിസ്മസ് ട്രീക്ക് അടുത്ത് തീ ലോഗോ ഉള്ള ഫോൺ')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
-      <button onclick="askAiChip('ഒരു ശക്തമായ password ഉണ്ടാക്കി തരൂ')">🔐 Password</button>
-      <button onclick="askAiChip('നാണയം എറിയൂ')">🪙 നാണയം</button>
-      <button onclick="askAiChip('ഇന്നത്തെ ചിന്ത പറയൂ')">🌅 ഇന്നത്തെ ചിന്ത</button>
     </div>
     <div id="aiMsgs"></div>
     <div style="display:flex;gap:8px">
@@ -1791,11 +1772,7 @@ function renderAi(){
     const acts = m.role === "assistant"
       ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
         '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
-        (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' +
-        (i === aiHistory.length - 1
-          ? '<div class="aiactions"><button onclick="askAiChip(\'കൂടുതൽ വിശദീകരിക്കൂ\')">➕ വിശദീകരിക്കൂ</button>' +
-            '<button onclick="askAiChip(\'ഒരു ഉദാഹരണം തരൂ\')">💡 ഉദാഹരണം</button>' +
-            '<button onclick="askAiChip(\'ചുരുക്കി പറയൂ\')">✂️ ചുരുക്കൂ</button></div>' : "") : "";
+        (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' : "";
     return '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
       (m.role === "user" ? "" : "🤖 ") + body + acts + "</div>";
   }).join("");
