@@ -372,6 +372,8 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <button id="muteCallBtn" class="mutebtn" style="display:none" onclick="toggleMute()">🔇 Mute</button>
       <button id="cameraCallBtn" class="mutebtn" style="display:none" onclick="toggleCamera()">📹 Camera off</button>
       <button id="switchCameraBtn" class="mutebtn" style="display:none" onclick="switchCamera()">🔄 Camera മാറ്റൂ</button>
+      <button id="shareScreenBtn" class="mutebtn" style="display:none" onclick="shareScreen()">🖥️ Screen കാണിക്കൂ</button>
+      <button id="pipCallBtn" class="mutebtn" style="display:none" onclick="pipCall()">🪟 ചെറിയ window</button>
       <button id="endCallBtn" class="endbtn" onclick="endCall()">📞 അവസാനിപ്പിക്കൂ</button>
     </div>
     <audio id="remoteAudio" autoplay playsinline></audio>
@@ -416,7 +418,7 @@ window.exportAiChat = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
-window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.acceptCall = window.endCall = window.toggleMute =
+window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
 <script type="module">
@@ -1048,6 +1050,8 @@ function showCallUI(other, status, incoming, callType){
   $("muteCallBtn").style.display = incoming ? "none" : "";
   $("cameraCallBtn").style.display = !incoming && isVideo ? "" : "none";
   $("switchCameraBtn").style.display = !incoming && isVideo ? "" : "none";
+  $("shareScreenBtn").style.display = !incoming && isVideo ? "" : "none";
+  $("pipCallBtn").style.display = !incoming && isVideo ? "" : "none";
   $("cameraCallBtn").textContent = "📹 Camera off";
   $("muteCallBtn").textContent = "🔇 Mute";
   $("endCallBtn").textContent = incoming ? "❌ വേണ്ട" : "📞 അവസാനിപ്പിക്കൂ";
@@ -1143,7 +1147,7 @@ function makePeer(role, callId, localStream){
     }
     else if(pc.connectionState === "connecting") setCallStatus("⏳ ബന്ധിപ്പിക്കുന്നു...");
     else if(pc.connectionState === "failed") setCallStatus("⚠️ ബന്ധം കിട്ടിയില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും വിളിക്കൂ.");
-    else if(pc.connectionState === "disconnected") setCallStatus("⚠️ ബന്ധം മുറിഞ്ഞു...");
+    else if(pc.connectionState === "disconnected"){ setCallStatus("⚠️ ബന്ധം മുറിഞ്ഞു, വീണ്ടും ശ്രമിക്കുന്നു..."); try{ pc.restartIce(); }catch(e){} }
   };
   return pc;
 }
@@ -1395,6 +1399,35 @@ window.switchCamera = async () => {
   }catch(e){
     alert("📹 ഈ ഫോണിൽ camera മാറ്റാൻ കഴിഞ്ഞില്ല.");
   }
+};
+window.shareScreen = async () => {
+  if(!callState || !callState.pc) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+    alert("🖥️ ഈ ഫോണിൽ screen കാണിക്കാൻ കഴിയില്ല."); return;
+  }
+  try{
+    const screen = await navigator.mediaDevices.getDisplayMedia({video:true, audio:false});
+    const track = screen.getVideoTracks()[0];
+    const sender = callState.pc.getSenders().find(x => x.track && x.track.kind === "video");
+    if(!sender || !track){ screen.getTracks().forEach(t => t.stop()); return; }
+    const cameraTrack = sender.track;
+    await sender.replaceTrack(track);
+    showLocalVideo(screen);
+    setCallStatus("🖥️ നിങ്ങളുടെ screen കാണിക്കുന്നു");
+    track.onended = async () => {
+      try{ await sender.replaceTrack(cameraTrack); }catch(e){}
+      if(callState && callState.localStream) showLocalVideo(callState.localStream);
+      setCallStatus("🟢 സംസാരിക്കാം");
+    };
+  }catch(e){}
+};
+window.pipCall = async () => {
+  const v = $("remoteVideo");
+  try{
+    if(document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if(v && v.requestPictureInPicture) await v.requestPictureInPicture();
+    else alert("🪟 ഈ ഫോണിൽ ചെറിയ window കഴിയില്ല.");
+  }catch(e){ alert("🪟 ഈ ഫോണിൽ ചെറിയ window കഴിയില്ല."); }
 };
 window.addEventListener("beforeunload", () => {
   if(callState){
