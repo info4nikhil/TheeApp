@@ -195,6 +195,10 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .onlineperson .ring{width:54px;height:54px;margin:0 auto 4px;border-radius:50%;padding:3px;background:linear-gradient(145deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:25px;position:relative}
 .onlineperson .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .onlineperson .dot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid #14102e}
+
+#msgs .msg{padding:8px 11px;font-size:14px;margin:6px 0;border-radius:14px}
+#msgs .meta{font-size:11px}
+.loadolder{display:block;margin:6px auto;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:12px}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -248,11 +252,9 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <button class="emailbtn" onclick="addStory()">Story ഇടൂ</button>
       <button class="guest" onclick="cancelStory()">✖️ ക്യാൻസൽ</button>
     </div>
-    <div class="toolrow"><input id="searchText" placeholder="🔍 മെസേജ് തിരയൂ..." oninput="renderMessages()"></div>
     <div id="msgs"></div>
     <div id="chatErr"></div>
     <div id="replyBar"><span id="replyText"></span><button onclick="cancelReply()">✕</button></div>
-    <div class="emojirow" id="emojiRow"></div>
     <div class="row"><input id="text" maxlength="500" placeholder="മെസേജ് ടൈപ്പ് ചെയ്യൂ..."><button onclick="sendMsg()">Send</button></div>
     <div class="charcount"><span id="charCount">0</span>/500</div>
   </div>
@@ -429,7 +431,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 // Module ലോഡ് ആകുന്നതിന് മുമ്പ് ബട്ടൺ അമർത്തിയാൽ error വരാതിരിക്കാൻ
 window.googleLogin = window.guestLogin = window.sendMsg = window.pickStoryPhoto = window.addStory = window.addWish =
 window.cancelStory = window.toggleStoryComposer = window.saveProfile = window.logout = window.showPage = window.changePic = window.pickIcon =
-window.renderMessages = window.react = window.deletePost = window.setReply = window.cancelReply =
+window.loadOlderMsgs = window.renderMessages = window.react = window.deletePost = window.setReply = window.cancelReply =
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openOnlineProfile = window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
@@ -479,7 +481,7 @@ function makeIcons(id){
   if(e) e.innerHTML = icons.map(i => `<span onclick="pickIcon(this,'${i}')">${i}</span>`).join("");
 }
 makeIcons("icons"); makeIcons("icons2");
-$("emojiRow").innerHTML = ["😀","😂","❤️","🔥","🎄","🎅","👍","🙏"].map(e =>
+if($("emojiRow")) $("emojiRow").innerHTML = ["😀","😂","❤️","🔥","🎄","🎅","👍","🙏"].map(e =>
   `<button onclick="insertEmoji('${e}')">${e}</button>`).join("");
 window.insertEmoji = e => { const t = $("text"); t.value = (t.value + e).slice(0,500); updateCharCount(); t.focus(); };
 function updateCharCount(){ $("charCount").textContent = $("text").value.length; }
@@ -751,14 +753,15 @@ function deleteBtn(col, item){
     ? `<button onclick="deletePost('${col}','${item.id}')">🗑 Delete</button>` : "";
 }
 
+let msgShowCount = 5;
+window.loadOlderMsgs = () => { msgShowCount += 10; window.renderMessages(); };
 window.renderMessages = () => {
   const box = $("msgs"); if(!box) return;
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
-  const q = ($("searchText").value || "").trim().toLowerCase();
-  const list = allMessages.filter(m => !q ||
-    String(m.text || "").toLowerCase().includes(q) ||
-    String(m.name || "").toLowerCase().includes(q));
-  box.innerHTML = list.length ? list.map(m => `
+  const list = allMessages.slice(-msgShowCount);
+  const olderBtn = allMessages.length > list.length
+    ? `<button class="loadolder" onclick="loadOlderMsgs()">⬆️ മുമ്പുള്ളത് കാണിക്കൂ</button>` : "";
+  box.innerHTML = olderBtn + (list.length ? list.map(m => `
     <div class="msg ${m.uid === me.uid ? "own" : ""}">
       <div class="meta"><span class="clickable" onclick="openPostProfile('message','${m.id}')">${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
       ${m.replyTo ? `<div class="quote">↩ ${esc(m.replyTo)}</div>` : ""}
@@ -767,7 +770,7 @@ window.renderMessages = () => {
         <button onclick="setReply('${m.id}')">↩ Reply</button>${deleteBtn("messages", m)}
       </div>
     </div>`).join("")
-    : `<div class="empty">${q ? "ഈ വാക്കുള്ള മെസേജ് ഇല്ല." : "ഇതുവരെ മെസേജില്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 🔥"}</div>`;
+    : `<div class="empty">ഇതുവരെ മെസേജില്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 🔥</div>`);
   if(nearBottom || firstMsgLoad) box.scrollTop = box.scrollHeight;
 };
 window.setReply = id => {
@@ -915,9 +918,9 @@ function listenAll(){
 window.sendMsg = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("text");
-  const t = input.value.trim().slice(0,500) || (storyPhoto ? "📷" : ""); if(!t) return;
+  const t = input.value.trim().slice(0,500); if(!t) return;
   const reply = replyToText;
-  input.value = ""; storyPhoto = ""; const sp = $("storyPhotoPreview"); if(sp) sp.style.display = "none"; updateCharCount(); chatErr(""); window.cancelReply();
+  input.value = ""; updateCharCount(); chatErr(""); window.cancelReply();
   try{
     const data = {text:t, name:me.name, icon:me.icon, uid:me.uid, createdAt:serverTimestamp()};
     if(reply) data.replyTo = reply;
