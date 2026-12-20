@@ -156,6 +156,22 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 .aiactions{margin-top:7px;display:flex;gap:6px}
 .aiactions button{width:auto;padding:4px 10px;margin:0;font-size:12px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
 .aimsg img{width:100%;border-radius:13px;margin-top:6px}
+
+/* Ultra AI 2.0 modern simple UI */
+#page-ai .card{background:linear-gradient(165deg,rgba(124,58,237,.28),rgba(221,36,118,.16) 55%,rgba(15,12,41,.65));border:1px solid rgba(255,255,255,.22);border-radius:26px;backdrop-filter:blur(14px);box-shadow:0 18px 45px rgba(0,0,0,.35)}
+#page-ai .aiavatar{width:60px;height:60px;font-size:32px;background:linear-gradient(145deg,#7c3aed,#dd2476,#ff512f);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 10px 28px rgba(221,36,118,.55)}
+#page-ai h3{font-size:23px;letter-spacing:.2px}
+#page-ai .chips{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+#page-ai .chips::-webkit-scrollbar{display:none}
+#page-ai .chips button{flex:none;border-radius:999px;padding:9px 15px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+#aiMsgs{height:50vh;background:rgba(8,6,28,.45);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:14px}
+.aimsg{border-radius:20px;padding:12px 15px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.aimsg.me{background:linear-gradient(120deg,#ff512f,#dd2476);border-bottom-right-radius:6px}
+.aimsg.ai{background:rgba(255,255,255,.13);border-bottom-left-radius:6px}
+#aiInput{border-radius:999px!important;padding:14px 18px!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff}
+#page-ai .emailbtn{border-radius:999px;min-width:52px;font-size:18px;background:linear-gradient(120deg,#ff512f,#dd2476)}
+#page-ai .guest{border-radius:999px}
+.aiactions button{border-radius:999px}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 </head>
@@ -253,7 +269,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
     <div class="aihead">
       <div class="aiavatar">🤖</div>
       <div><h3 style="margin:0">TheeApp AI</h3>
-      <small style="opacity:.85">⚡ Ultra AI — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
+      <small style="opacity:.85">⚡ Ultra AI 2.0 — ഏറ്റവും Powerful • ചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം 🔥</small></div>
     </div>
     <div class="chips" id="aiModes">
       <button onclick="setAiMode('chat',this)">💬 ചോദ്യം</button>
@@ -368,7 +384,14 @@ window.renderMessages = window.react = window.deletePost = window.setReply = win
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
-window.askAi = window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
+window.askAi = window.regenAi = () => {
+  const lastUser = [...aiHistory].reverse().find(m => m.role === "user");
+  if(!lastUser) return;
+  if(aiHistory.length && aiHistory[aiHistory.length-1].role === "assistant") aiHistory.pop();
+  aiSave(); renderAi();
+  const input = $("aiInput"); if(input){ input.value = lastUser.content; window.askAi(); }
+};
+window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
 window.copyRules = window.renderAdmin = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
@@ -1485,7 +1508,8 @@ function renderAi(){
     if(img) body = '🎨 നിങ്ങളുടെ ചിത്രം തയ്യാറാകുന്നു...<img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" loading="lazy">';
     const acts = m.role === "assistant"
       ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
-        '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button></div>' : "";
+        '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
+        (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' : "";
     return '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
       (m.role === "user" ? "" : "🤖 ") + body + acts + "</div>";
   }).join("");
@@ -1580,6 +1604,19 @@ function aiLocal(q){
       encodeURIComponent(prompt + ", vibrant, high quality") +
       "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 99999);
   }
+  if(low.startsWith("ഓർമ്മിക്കൂ") || low.startsWith("remember ")){
+    const fact = t.replace(/^ഓർമ്മിക്കൂ:?\s*/,"").replace(/^remember:?\s*/i,"").trim();
+    if(fact){ try{ localStorage.setItem("thee_ai_memory", fact); }catch(e){}
+      return "🧠 ഓർമ്മിച്ചു: " + fact + "\nഇനി ചോദ്യങ്ങൾക്ക് ഉത്തരം പറയുമ്പോൾ ഇത് ഓർക്കും."; }
+  }
+  if(low.includes("എന്താണ് ഓർമ്മ") || low.includes("what do you remember")){
+    let mem = ""; try{ mem = localStorage.getItem("thee_ai_memory") || ""; }catch(e){}
+    return mem ? "🧠 ഞാൻ ഓർമ്മിക്കുന്നത്: " + mem : "🧠 ഇതുവരെ ഒന്നും ഓർമ്മിച്ചിട്ടില്ല. “ഓർമ്മിക്കൂ: എന്റെ പേര് ...” എന്ന് പറയൂ.";
+  }
+  if(low.includes("ഓർമ്മ മായ്ക്കൂ") || low.includes("forget")){
+    try{ localStorage.removeItem("thee_ai_memory"); }catch(e){}
+    return "🧠 ഓർമ്മ മായ്ച്ചു.";
+  }
   if(/^[0-9+\-*/(). %]+$/.test(t) && /[+\-*/]/.test(t)){
     try{ const v = Function('"use strict";return(' + t.replace(/%/g, "/100") + ")")();
       if(typeof v === "number" && isFinite(v)) return t + " = " + (Math.round(v * 1e10) / 1e10) + " 🧮"; }catch(e){}
@@ -1593,7 +1630,7 @@ async function aiFetch(q){
     "Be accurate and clear. If you are not sure, say so instead of guessing. Use headings, bullet points and bold for important parts when helpful. " +
     (AI_MODES[aiMode] || "") +
     "TheeApp features: Thee Chat, Stories, Personal Message, Voice Call, Video Call, Profile, TheeApp AI. Website: www.theeapp.vercel.app. " +
-    "Never claim to be Muse or Meta AI. Today's date: " + new Date().toDateString() + ".";
+    "Never claim to be Muse or Meta AI. " + (function(){ try{ const m = localStorage.getItem("thee_ai_memory"); return m ? "Remember about this user: " + m + ". " : ""; }catch(e){ return ""; } })() + "Today's date: " + new Date().toDateString() + ".";
   const clean = aiHistory.filter(m => !/^(⏳|😔)/.test(m.content));
   const msgs = [{role:"system", content:system}]
     .concat(clean.slice(-8).map(m => ({role:m.role, content:m.content})));
