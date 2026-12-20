@@ -243,7 +243,10 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
         <button class="bg-blue" onclick="pickStoryBg(this,'blue')" aria-label="blue"></button>
         <button class="bg-gold" onclick="pickStoryBg(this,'gold')" aria-label="gold"></button>
       </div>
+      <label class="file">📷 ഫോട്ടോ ചേർക്കൂ<input id="storyPhotoFile" type="file" accept="image/*" hidden onchange="pickStoryPhoto(event)"></label>
+      <img id="storyPhotoPreview" alt="" style="display:none;width:100%;border-radius:16px;margin:8px 0">
       <button class="emailbtn" onclick="addStory()">Story ഇടൂ</button>
+      <button class="guest" onclick="cancelStory()">✖️ ക്യാൻസൽ</button>
     </div>
     <div class="toolrow"><input id="searchText" placeholder="🔍 മെസേജ് തിരയൂ..." oninput="renderMessages()"></div>
     <div id="msgs"></div>
@@ -414,6 +417,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 <div id="storyModal" class="modal" onclick="if(event.target===this)closeStory()">
   <div id="storyModalBox" class="modalbox bg-fire">
     <div id="storyModalMeta"></div>
+    <img id="storyModalPhoto" alt="" style="display:none;width:100%;border-radius:16px;margin:10px 0">
     <div id="storyModalText" class="big"></div>
     <button class="emailbtn" onclick="openStoryProfile()">👤 Profile തുറക്കൂ</button>
     <button class="guest" onclick="closeStory()">അടയ്ക്കൂ</button>
@@ -422,8 +426,8 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 
 <script>
 // Module ലോഡ് ആകുന്നതിന് മുമ്പ് ബട്ടൺ അമർത്തിയാൽ error വരാതിരിക്കാൻ
-window.googleLogin = window.guestLogin = window.sendMsg = window.addStory = window.addWish =
-window.toggleStoryComposer = window.saveProfile = window.logout = window.showPage = window.changePic = window.pickIcon =
+window.googleLogin = window.guestLogin = window.sendMsg = window.pickStoryPhoto = window.addStory = window.addWish =
+window.cancelStory = window.toggleStoryComposer = window.saveProfile = window.logout = window.showPage = window.changePic = window.pickIcon =
 window.renderMessages = window.react = window.deletePost = window.setReply = window.cancelReply =
 window.openStory = window.closeStory = window.fillWish = window.shareWish = window.secretSanta =
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
@@ -794,6 +798,10 @@ window.toggleStoryComposer = () => {
   box.style.display = box.style.display === "none" ? "" : "none";
   if(box.style.display !== "none") $("storyText").focus();
 };
+window.cancelStory = () => {
+  const box = $("storyComposer"); if(box) box.style.display = "none";
+  const t = $("storyText"); if(t) t.value = ""; storyPhoto = ""; const sp = $("storyPhotoPreview"); if(sp) sp.style.display = "none";
+};
 let currentStoryId = null;
 window.openStory = id => {
   const st = allStories.find(x => x.id === id); if(!st) return;
@@ -802,6 +810,8 @@ window.openStory = id => {
   box.className = "modalbox bg-" + (st.bg || "fire");
   $("storyModalMeta").textContent = (st.icon || "⭕") + " " + (st.name || "Guest") + " · " + timeAgo(st.createdAt);
   $("storyModalText").textContent = st.text || "";
+  const mp = $("storyModalPhoto");
+  if(mp){ if(st.photo){ mp.src = st.photo; mp.style.display = ""; } else mp.style.display = "none"; }
   $("storyModal").classList.add("on");
 };
 window.closeStory = () => $("storyModal").classList.remove("on");
@@ -904,9 +914,9 @@ function listenAll(){
 window.sendMsg = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("text");
-  const t = input.value.trim().slice(0,500); if(!t) return;
+  const t = input.value.trim().slice(0,500) || (storyPhoto ? "📷" : ""); if(!t) return;
   const reply = replyToText;
-  input.value = ""; updateCharCount(); chatErr(""); window.cancelReply();
+  input.value = ""; storyPhoto = ""; const sp = $("storyPhotoPreview"); if(sp) sp.style.display = "none"; updateCharCount(); chatErr(""); window.cancelReply();
   try{
     const data = {text:t, name:me.name, icon:me.icon, uid:me.uid, createdAt:serverTimestamp()};
     if(reply) data.replyTo = reply;
@@ -917,12 +927,29 @@ window.sendMsg = async () => {
     chatErr("മെസേജ് പോയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കി വീണ്ടും ശ്രമിക്കൂ.");
   }
 };
+let storyPhoto = "";
+window.pickStoryPhoto = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    storyPhoto = c.toDataURL("image/jpeg", .72);
+    URL.revokeObjectURL(url);
+    const prev = $("storyPhotoPreview");
+    if(prev){ prev.src = storyPhoto; prev.style.display = ""; }
+  };
+  img.src = url;
+};
 window.addStory = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("storyText");
   const t = input.value.trim().slice(0,500); if(!t) return;
   input.value = "";
-  try{ await addDoc(collection(db, "thee_stories"), {text:t, name:me.name, icon:me.icon, bg:storyBg, uid:me.uid, createdAt:serverTimestamp()}); }
+  try{ await addDoc(collection(db, "thee_stories"), {text:t, name:me.name, icon:me.icon, bg:storyBg, uid:me.uid, photo:storyPhoto || "", createdAt:serverTimestamp()}); }
   catch(e){ input.value = t; alert("Story സേവ് ആയില്ല. Firestore rules പുതുക്കിയോ എന്ന് നോക്കൂ."); }
 };
 window.addWish = async () => {
