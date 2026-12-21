@@ -462,6 +462,9 @@ const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",auth
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const isGuest = () => !me.uid || me.uid === "guest" || String(me.uid).startsWith("guest-");
+const guestMode = () => !!(me.anon || isGuest());
+let guestMsgTimes = [];
+const guestBlock = msg => { alert(msg + "\n\nGoogle connect ചെയ്താൽ: 📞 Voice call • 📹 Video call • 📷 ഫോട്ടോ story • 💬 Personal message • 🖼️ Profile ഫോട്ടോ • 🔗 Link"); };
 let me = {name:"Guest", icon:"🔥", uid:"guest", photo:"", bio:"", mood:"", theme:localStorage.getItem("thee_theme") || "#dd2476"};
 let icon = "🔥", storyBg = "fire", enteredUid = null, currentPage = "chats";
 let replyToText = "", unread = 0, firstMsgLoad = true, lastMsgTotal = 0;
@@ -527,6 +530,7 @@ function renderWho(){
   $("previewBio").textContent = me.bio || "";
   $("previewMood").textContent = me.mood ? "Mood: " + me.mood : "";
   $("accountType").textContent = (me.anon || isGuest()) ? "Guest account" : "Google account";
+  const gb = $("guestBenefits"); if(gb) gb.style.display = guestMode() ? "" : "none";
   const checks = [me.name && me.name !== "Guest", !!me.photo, !!me.bio, !!me.mood, !!me.theme];
   const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
   $("profilePct").textContent = pct + "%";
@@ -631,6 +635,7 @@ window.openOnlineProfile = async uid => {
   $("otherBio").textContent = profileTarget.bio || "";
   $("otherMood").textContent = profileTarget.mood ? "Mood: " + profileTarget.mood : "";
   $("otherType").textContent = "🟢 ഓൺലൈനിൽ ഉണ്ട്";
+  if(guestMode() && profileTarget.uid !== me.uid) $("otherMood").textContent = ($("otherMood").textContent ? $("otherMood").textContent + " • " : "") + "📞 Voice/Video call ചെയ്യാൻ Google connect ചെയ്യണം";
   $("profileModal").classList.add("on");
 };
 window.showPage = (p, b) => {
@@ -648,6 +653,7 @@ function renderBadge(){
   b.style.display = unread > 0 ? "inline-block" : "none";
 }
 window.changePic = e => {
+  if(guestMode()){ guestBlock("Profile ഫോട്ടോ വെക്കാൻ Google connect ചെയ്യണം."); e.target.value=""; return; }
   const f = e.target.files[0]; if(!f) return;
   const url = URL.createObjectURL(f);
   const img = new Image();
@@ -911,7 +917,15 @@ function listenAll(){
 window.sendMsg = async () => {
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("text");
-  const t = input.value.trim().slice(0,500); if(!t) return;
+  const raw = input.value.trim(); if(!raw) return;
+  if(guestMode()){
+    if(raw.length > 200){ guestBlock("Guest message 200 അക്ഷരം വരെ മാത്രം."); return; }
+    if(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|in|net|org|app)\b/i.test(raw)){ guestBlock("Guest-ന് link ഇടാൻ കഴിയില്ല."); return; }
+    const now = Date.now(); guestMsgTimes = guestMsgTimes.filter(x => now - x < 60000);
+    if(guestMsgTimes.length >= 5){ guestBlock("Guest-ന് ഒരു മിനിറ്റിൽ 5 message മാത്രം. അല്പം കാത്തിരിക്കൂ."); return; }
+    guestMsgTimes.push(now);
+  }
+  const t = raw.slice(0,500);
   const reply = replyToText;
   input.value = ""; updateCharCount(); chatErr(""); window.cancelReply();
   try{
@@ -942,6 +956,7 @@ window.pickStoryPhoto = e => {
   img.src = url;
 };
 window.addStory = async () => {
+  if(guestMode()){ guestBlock("Story ഇടാൻ Google connect ചെയ്യണം."); return; }
   if(me.banned){ alert("🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Post ചെയ്യാൻ കഴിയില്ല."); return; }
   const input = $("storyText");
   const photo = storyPhoto || "";
@@ -1019,6 +1034,7 @@ window.openPostProfile = async (type, id) => {
 window.openStoryProfile = () => { closeStory(); if(currentStoryId) window.openPostProfile("story", currentStoryId); };
 window.closeProfile = () => $("profileModal").classList.remove("on");
 window.startDM = () => {
+  if(guestMode()){ guestBlock("Personal message അയക്കാൻ Google connect ചെയ്യണം. നിങ്ങൾക്ക് message സ്വീകരിക്കാം."); return; }
   if(!profileTarget) return;
   if(profileTarget.uid === me.uid){
     closeProfile();
@@ -1342,6 +1358,7 @@ async function flushOutgoingCandidates(){
   }
 }
 function callTargetError(target){
+  if(guestMode()) return "Voice call-ഉം video call-ഉം ചെയ്യാൻ Google connect ചെയ്യണം.\n\nGoogle connect ചെയ്താൽ: 📞 Voice call • 📹 Video call • 📷 ഫോട്ടോ story • 💬 Personal message";
   if(me.banned) return "🚫 നിങ്ങളെ Admin ban ചെയ്തിട്ടുണ്ട്. Call ചെയ്യാൻ കഴിയില്ല.";
   if(!target) return "ആദ്യം ഒരു user-ന്റെ profile തുറക്കൂ.";
   if(target.uid === me.uid) return "സ്വയം call ചെയ്യാൻ കഴിയില്ല.";
