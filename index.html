@@ -214,6 +214,7 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 #page-home #msgs{margin-top:0}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
+<style>@keyframes aiqmove{0%{margin-left:-35%}100%{margin-left:100%}}</style>
 </head>
 <body>
 <div class="box">
@@ -324,11 +325,12 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <small style="opacity:.85">⚡ Ultra AI 2K27 🔥</small></div>
     </div>
     <div class="chips">
-      <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: realistic photo of a beautiful traditional Kerala young woman aged 20 to 26, wearing elegant Kerala kasavu saree, jasmine flowers in long black hair, natural makeup, smiling, standing near a traditional Kerala home with banana leaves and coconut trees, soft daylight, ultra realistic, detailed skin, DSLR photo, high quality')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
+      <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: realistic photo of a beautiful traditional Kerala young woman aged 20 to 26, wearing elegant Kerala kasavu saree, jasmine flowers in long black hair, natural makeup, smiling, standing near a traditional Kerala home with banana leaves and coconut trees, soft daylight, ultra realistic, detailed skin, DSLR photo, high quality','🎨 ചിത്രം ഉണ്ടാക്കൂ')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
       <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ആശംസ</button>
       <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
     </div>
     <div id="aiMsgs"></div>
+    <div id="aiJobs"></div>
     <div style="display:flex;gap:8px">
       <input id="aiInput" placeholder="TheeApp AI-യോട് ചോദിക്കൂ..." style="flex:1" onkeydown="if(event.key==='Enter')askAi()">
       <button class="guest" style="width:auto;margin:0" onclick="aiVoice()" title="ശബ്ദം കൊണ്ട് ചോദിക്കൂ">🎤</button>
@@ -430,27 +432,10 @@ window.openStory = window.closeStory = window.fillWish = window.shareWish = wind
 window.checkInStreak = window.removePic = window.setTheme = window.clearLocal = window.pickStoryBg = window.insertEmoji =
 window.openOnlineProfile = window.openPostProfile = window.openStoryProfile = window.closeProfile = window.startDM = window.closeDM = window.sendDM = window.openDMWith =
 window.askAi = window.setAiPersona = window.exportAiChat = window.regenAi = () => {
-  const lastUser = [...aiHistory].reverse().find(m => m.role === "user");
-  if(!lastUser) return;
-  if(aiHistory.length && aiHistory[aiHistory.length-1].role === "assistant") aiHistory.pop();
-  aiSave(); renderAi();
-  const input = $("aiInput"); if(input){ input.value = lastUser.content; window.askAi(); }
+  var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു...";
 };
 let aiPersona = localStorage.getItem("thee_ai_persona") || "friend";
-window.setAiPersona = (name, btn) => {
-  aiPersona = name;
-  try{ localStorage.setItem("thee_ai_persona", name); }catch(e){}
-  document.querySelectorAll("#aiPersona button").forEach(b => b.classList.remove("sel"));
-  if(btn) btn.classList.add("sel");
-};
-window.exportAiChat = () => {
-  const txt = aiHistory.map(m => (m.role === "user" ? "ഞാൻ: " : "Ultra AI: ") + m.content).join("\n\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
-  a.download = "TheeApp-AI-chat.txt"; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
-window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
+window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
 window.copyRules = window.renderAdmin = window.approveStory = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
@@ -459,7 +444,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limitToLast, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
+const firebaseConfig = window.THEE_FIREBASE_CONFIG;
+if(!firebaseConfig || !firebaseConfig.apiKey){
+  const banner = document.createElement("div");
+  banner.style.cssText = "position:sticky;top:0;z-index:99;padding:10px;background:#3a2f00;color:#ffe680;font:600 13px system-ui;text-align:center";
+  banner.textContent = "⚙️ Firebase config ലഭ്യമല്ല — window.THEE_FIREBASE_CONFIG നൽകിയാൽ ആപ്പ് പ്രവർത്തിക്കും.";
+  document.body.prepend(banner);
+}else{
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const isGuest = () => !me.uid || me.uid === "guest" || String(me.uid).startsWith("guest-");
@@ -1770,7 +1762,8 @@ window.unbanUser = async id => {
 // ===== TheeApp AI agent =====
 let aiHistory = [];
 try{ aiHistory = JSON.parse(localStorage.getItem("thee_ai_history") || "[]"); }catch(e){ aiHistory = []; }
-let aiBusy = false, aiLastAt = 0; const aiQueue = [];
+let aiWorking = false, aiGen = 0, aiJobSeq = 0, aiActiveJob = null;
+const aiJobs = [];
 
 function aiSave(){ try{ localStorage.setItem("thee_ai_history", JSON.stringify(aiHistory.slice(-40))); }catch(e){} }
 function aiFormat(t){
@@ -1832,13 +1825,38 @@ window.speakAi = i => {
     speechSynthesis.speak(u);
   }catch(e){ alert("ഈ ഫോണിൽ ശബ്ദം കേൾപ്പിക്കാൻ കഴിയില്ല."); }
 };
+function aiVisibleText(m){
+  if(!m) return "";
+  if(m.role === "user") return m.display != null ? m.display : (m.hidden ? "" : String(m.content || ""));
+  return String(m.content || "");
+}
+function aiChatText(){
+  return aiHistory.map(m => {
+    const t = aiVisibleText(m).trim();
+    if(!t) return "";
+    return (m.role === "user" ? "ഞാൻ: " : "TheeApp AI: ") + t;
+  }).filter(Boolean).join("\n\n");
+}
 window.copyAiMsg = async i => {
-  const m = aiHistory[i]; if(!m) return;
-  try{ await navigator.clipboard.writeText(m.content); alert("📋 Copy ചെയ്തു!"); }catch(e){}
+  const t = aiVisibleText(aiHistory[i]);
+  if(!t) return;
+  try{ await navigator.clipboard.writeText(t); alert("📋 Copy ചെയ്തു!"); }catch(e){}
 };
 window.copyAiChat = async () => {
-  const txt = aiHistory.map(m => (m.role === "user" ? "ഞാൻ: " : "TheeApp AI: ") + m.content).join("\n\n");
+  const txt = aiChatText();
   try{ await navigator.clipboard.writeText(txt || ""); alert("📋 AI chat copy ചെയ്തു!"); }catch(e){}
+};
+window.exportAiChat = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([aiChatText()], {type:"text/plain;charset=utf-8"}));
+  a.download = "TheeApp-AI-chat.txt"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+window.setAiPersona = (name, btn) => {
+  aiPersona = name;
+  try{ localStorage.setItem("thee_ai_persona", name); }catch(e){}
+  document.querySelectorAll("#aiPersona button").forEach(b => b.classList.remove("sel"));
+  if(btn) btn.classList.add("sel");
 };
 window.aiVoice = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1851,10 +1869,8 @@ window.aiVoice = () => {
   rec.onerror = () => alert("ശബ്ദം കേട്ടില്ല. വീണ്ടും ശ്രമിക്കൂ.");
   try{ rec.start(); alert("🎤 പറയൂ... കേൾക്കുന്നു"); }catch(e){}
 };
-window.clearAi = () => { aiHistory = []; aiSave(); renderAi(); };
-window.askAiChip = q => { const i = $("aiInput"); if(i) i.value = q; window.askAi(); };
-
-function aiLocal(q){
+function aiLocal(q, mode){
+  const curMode = mode || aiMode;
   const t = q.trim(), low = t.toLowerCase();
   if(/^(hi|hello|hey|ഹായ്|ഹലോ|നമസ്കാരം)[!. ]*$/.test(low))
     return "ഹായ്! 👋 ഞാൻ TheeApp AI ആണ്. എന്താണ് അറിയേണ്ടത്?";
@@ -1898,7 +1914,7 @@ function aiLocal(q){
     return Math.random() < 0.5 ? "🪙 തല (Heads) വന്നു!" : "🪙 വാൽ (Tails) വന്നു!";
   if(low.includes("പകിട") || low.includes("dice"))
     return "🎲 " + (1 + Math.floor(Math.random() * 6)) + " വന്നു!";
-  if(low.includes("ചിത്രം ഉണ്ടാക്ക") || low.includes("image ഉണ്ടാക്ക") || low.includes("draw ") || aiMode === "image"){
+  if(low.includes("ചിത്രം ഉണ്ടാക്ക") || low.includes("image ഉണ്ടാക്ക") || low.includes("draw ") || curMode === "image"){
     const prompt = t.replace(/ചിത്രം ഉണ്ടാക്കൂ:?/g, "").replace(/image ഉണ്ടാക്കൂ:?/gi, "").trim() || t;
     return "[img]https://image.pollinations.ai/prompt/" +
       encodeURIComponent(prompt + ", ultra realistic, high quality, detailed") +
@@ -1924,12 +1940,13 @@ function aiLocal(q){
   return null;
 }
 
-async function aiFetch(q){
+async function aiFetch(q, mode){
+  const curMode = mode || aiMode;
   const system = "You are TheeApp AI, the friendly AI assistant inside TheeApp, a Malayalam Christmas chat app. " +
     "Answer in the same language as the user; if the user writes Malayalam, answer in Malayalam script. " +
     "MALAYALAM RULES: Use only correct, natural Malayalam. Check the spelling and grammar of every Malayalam word before answering. Use simple, common Malayalam words that ordinary people use. Do not mix English words, Manglish, Hindi or any other language or script into Malayalam sentences, except names like TheeApp and Ultra AI. Do not invent words. If you are unsure of a Malayalam word, use a simpler correct Malayalam word instead. " +
     "Persona: " + ({friend:"warm and friendly like a close friend. ", teacher:"patient teacher, explain step by step. ", funny:"funny and playful, add light humour. "}[aiPersona] || "") + "Think carefully step by step before answering hard questions. Be accurate and clear. If you are not sure, say so instead of guessing. Use headings, bullet points and bold for important parts when helpful. " +
-    (AI_MODES[aiMode] || "") +
+    (AI_MODES[curMode] || "") +
     "TheeApp features: Thee Chat, Stories, Personal Message, Voice Call, Video Call, Profile, TheeApp AI. Website: www.theeapp.vercel.app. " +
     "Never claim to be Muse or Meta AI. " + (function(){ try{ const m = localStorage.getItem("thee_ai_memory"); return m ? "Remember about this user: " + m + ". " : ""; }catch(e){ return ""; } })() + "Today's date: " + new Date().toDateString() + ".";
   const clean = aiHistory.filter(m => !/^(⏳|😔)/.test(m.content));
@@ -1950,7 +1967,6 @@ async function aiFetch(q){
     if(sr.ok && sr.body){
       const reader = sr.body.getReader(), decoder = new TextDecoder();
       let buf = "", full = "";
-      const w = $("aiWait");
       while(true){
         const {done, value} = await reader.read();
         if(done) break;
@@ -1964,7 +1980,7 @@ async function aiFetch(q){
           try{
             const j = JSON.parse(data);
             const piece = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
-            if(piece){ full += piece; if(w) w.textContent = "🤖 " + full; }
+            if(piece){ full += piece; if(aiActiveJob && aiActiveJob.timeEl) aiActiveJob.timeEl.textContent = "🤖 " + full; }
           }catch(e){}
         }
       }
@@ -2004,8 +2020,7 @@ async function aiFetch(q){
     clearTimeout(timer);
     if(r.status === 402 || r.status === 429){
       const waitSec = Math.min(parseInt(r.headers.get("Retry-After") || "45", 10) || 45, 50);
-      const w = $("aiWait");
-      if(w) w.textContent = "🤖 AI തിരക്കിലാണ്, " + waitSec + " സെക്കൻഡ് കഴിഞ്ഞ് ഞാൻ തന്നെ വീണ്ടും ശ്രമിക്കാം...";
+      if(aiActiveJob && aiActiveJob.timeEl) aiActiveJob.timeEl.textContent = "🤖 AI തിരക്കിലാണ്, " + waitSec + " സെക്കൻഡ് കഴിഞ്ഞ് ഞാൻ തന്നെ വീണ്ടും ശ്രമിക്കാം...";
       await new Promise(res => setTimeout(res, waitSec * 1000));
       const rRetry = await fetch("https://text.pollinations.ai/openai", {
         method:"POST", headers:{"Content-Type":"application/json"},
@@ -2040,78 +2055,153 @@ async function aiFetch(q){
   }
 }
 
-window.askAi = async (queuedQ) => {
-  const input = $("aiInput"); if(!input) return;
-  const q = (queuedQ || input.value).trim(); if(!q) return;
-  if(!queuedQ) input.value = "";
-  if(aiBusy){
-    aiQueue.push(q);
-    const box0 = $("aiMsgs");
-    const qw = document.createElement("div");
-    qw.className = "aimsg ai"; qw.dataset.queue = "1";
-    qw.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
-      '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
-      '<i style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px"></i></div>' +
-      "<div>⏳ ഊഴം കാത്തിരിക്കുന്നു..</div>";
-    if(box0){ box0.appendChild(qw); box0.scrollTop = box0.scrollHeight; }
-    return;
+window.askAiChip = (q, label) => {
+  if(label){
+    aiMode = "image";
+    enqueueAiJob({q, mode: "image", display: label, hidden: true});
+  }else{
+    aiMode = "chat";
+    const i = $("aiInput"); if(i){ i.value = q; window.askAi(); }
   }
-  const isImgQ = /ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(q) || aiMode === "image";
-  const isWishQ = /ആശംസ/.test(q);
-  const label = (isImgQ || isWishQ) ? "" : null;
-  aiHistory.push(label !== null ? {role:"user", content:q, display:label} : {role:"user", content:q}); aiSave(); renderAi();
+};
+window.askAi = (queuedQ, opts) => {
+  const input = $("aiInput");
+  const q = String(typeof queuedQ === "string" ? queuedQ : (input ? input.value : "")).trim();
+  if(!q) return;
+  if(typeof queuedQ !== "string" && input) input.value = "";
+  opts = opts || {};
+  enqueueAiJob({q, mode: opts.mode || aiMode, display: opts.display, hidden: !!opts.hidden, skipUserPush: !!opts.skipUserPush});
+};
+window.clearAi = () => {
+  aiGen++;
+  aiJobs.length = 0;
+  const box = $("aiJobs"); if(box) box.innerHTML = "";
+  aiActiveJob = null;
+  aiHistory = []; aiSave(); renderAi();
+};
+window.regenAi = () => {
+  let idx = -1;
+  for(let i = aiHistory.length - 1; i >= 0; i--){ if(aiHistory[i].role === "user"){ idx = i; break; } }
+  if(idx < 0) return;
+  const u = aiHistory[idx];
+  if(aiHistory.length - 1 > idx && aiHistory[aiHistory.length - 1].role === "assistant") aiHistory.pop();
+  aiSave(); renderAi();
+  const prompt = u.prompt || u.content;
+  if(!prompt) return;
+  enqueueAiJob({q: prompt, mode: u.mode || "chat", display: u.display, hidden: !!u.prompt, skipUserPush: true});
+};
+function aiMakeCard(job){
+  const box = $("aiJobs"); if(!box) return;
+  const d = document.createElement("div");
+  d.className = "aimsg ai"; d.dataset.job = String(job.id);
+  d.style.cssText = "margin:0 0 8px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left";
+  d.innerHTML = '<div data-title style="font-size:13px;font-weight:700"></div>' +
+    '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:8px 0">' +
+    '<i data-bar style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
+    '<div data-time style="font-size:12px;opacity:.9">⏳ ഊഴം കാത്തിരിക്കുന്നു..</div>';
+  box.appendChild(d);
+  job.card = d; job.titleEl = d.querySelector("[data-title]"); job.barEl = d.querySelector("[data-bar]"); job.timeEl = d.querySelector("[data-time]");
+}
+function aiSetCard(job, title, progress, timeText){
+  if(!job || !job.card) return;
+  if(title != null && job.titleEl) job.titleEl.textContent = title;
+  if(progress != null && job.barEl) job.barEl.style.width = Math.max(0, Math.min(100, progress)) + "%";
+  if(timeText != null && job.timeEl) job.timeEl.textContent = timeText;
+}
+function aiTickWaiting(){
+  const total = aiJobs.length + (aiActiveJob ? 1 : 0);
+  aiJobs.forEach((j, idx) => {
+    if(!j.card) aiMakeCard(j);
+    if(j.barEl){ j.barEl.style.animation = "aiqmove 1.4s linear infinite"; j.barEl.style.width = "30%"; }
+    const el = j.waitStart ? Math.floor((Date.now() - j.waitStart) / 1000) : 0;
+    aiSetCard(j, "⏳ ഊഴം കാത്തിരിക്കുന്നു", null, "ഊഴം " + (idx + 1 + (aiActiveJob ? 1 : 0)) + "/" + total + " — ⏳ " + el + " സെക്കൻഡ്");
+  });
+}
+function aiRefreshQueue(){
+  aiTickWaiting();
+  if(aiActiveJob){
+    if(aiActiveJob.barEl) aiActiveJob.barEl.style.animation = "none";
+    aiSetCard(aiActiveJob, aiActiveJob.title, aiActiveJob.progress, aiActiveJob.timeText);
+  }
+}
+function enqueueAiJob(job){
+  job.id = ++aiJobSeq; job.gen = aiGen;
+  if(aiWorking || aiJobs.length) job.waitStart = Date.now();
+  if(!job.skipUserPush){
+    const entry = {role:"user", content: job.hidden ? (job.display || "") : job.q, mode: job.mode};
+    if(job.display != null) entry.display = job.display;
+    if(job.hidden){ entry.prompt = job.q; entry.hidden = true; }
+    aiHistory.push(entry); aiSave(); renderAi();
+  }
+  aiJobs.push(job);
+  aiMakeCard(job);
+  aiRefreshQueue();
+  if(!aiWorking) aiWorker();
+}
+async function aiWorker(){
+  if(aiWorking) return;
+  aiWorking = true;
+  try{
+    while(aiJobs.length){
+      const job = aiJobs.shift();
+      if(job.gen !== aiGen){ if(job.card) job.card.remove(); continue; }
+      aiActiveJob = job;
+      aiRefreshQueue();
+      await aiRunJob(job);
+      if(job.card) job.card.remove();
+      aiActiveJob = null;
+      aiRefreshQueue();
+    }
+  }finally{
+    aiWorking = false; aiActiveJob = null;
+    if(aiJobs.length) aiWorker();
+  }
+}
+async function aiRunJob(job){
+  const isImgQ = /ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(job.q) || job.mode === "image";
+  const isWishQ = /ആശംസ/.test(job.q);
   if(isImgQ){
     let last = 0; try{ last = +localStorage.getItem("thee_img_at") || 0; }catch(e){}
-    let remain = Math.ceil((45000 - (Date.now() - last)) / 1000);
-    if(last && remain > 0){
-      const box0 = $("aiMsgs");
-      const cd = document.createElement("div");
-      cd.className = "aimsg ai"; cd.id = "aiWait";
-      if(box0){ box0.appendChild(cd); box0.scrollTop = box0.scrollHeight; }
-      const cdUid = Date.now() + Math.floor(Math.random()*9999);
-      cd.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
-        '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
-        '<i id="aiCdBar' + cdUid + '" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
-        '<div id="aiCdTime' + cdUid + '"></div>';
-      const totalCd = remain;
-      while(remain > 0){
-        const bar = $("aiCdBar" + cdUid), tm = $("aiCdTime" + cdUid);
-        if(bar) bar.style.width = ((totalCd - remain) / totalCd * 100) + "%";
-        if(tm) tm.textContent = "⏳ " + remain + " സെക്കൻഡ്";
-        await new Promise(r => setTimeout(r, 1000));
-        remain--;
+    let remain = last ? Math.ceil((45000 - (Date.now() - last)) / 1000) : 0;
+    if(remain > 0){
+      const total = remain;
+      for(let r = total; r > 0; r--){
+        if(job.gen !== aiGen) return;
+        job.title = "👨🏻‍💻 ചിത്രത്തിനായി കാത്തിരിക്കുന്നു..";
+        job.progress = Math.round((total - r) / total * 100);
+        job.timeText = "⏳ " + r + " സെക്കൻഡ്";
+        aiSetCard(job, job.title, job.progress, job.timeText);
+        aiTickWaiting();
+        await new Promise(res => setTimeout(res, 1000));
       }
-      cd.remove();
+      if(job.gen !== aiGen) return;
     }
     try{ localStorage.setItem("thee_img_at", String(Date.now())); }catch(e){}
   }
-  const local = aiLocal(q);
-  if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); if(aiQueue.length) askAi(aiQueue.shift()); return; }
-  aiLastAt = Date.now();
-  aiBusy = true;
-  const box = $("aiMsgs");
-  const wait = document.createElement("div");
-  wait.className = "aimsg ai"; wait.id = "aiWait";
-  wait.innerHTML = (isWishQ ? "👨🏻‍💻 ആശംസ എഴുതുന്നു.." : isImgQ ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..") +
-    '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
-    '<i id="aiWaitBar" style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
-    '<div id="aiWaitTime">⏳ 0 സെക്കൻഡ്</div>';
-  let waitSec = 0;
-  const waitTimer = setInterval(() => {
-    waitSec++;
-    const bar = $("aiWaitBar"), tm = $("aiWaitTime");
-    if(!bar || !tm){ clearInterval(waitTimer); return; }
-    bar.style.width = Math.min(95, 5 + waitSec * 3) + "%";
-    tm.textContent = "⏳ " + waitSec + " സെക്കൻഡ്";
+  job.title = isWishQ ? "👨🏻‍💻 ആശംസ എഴുതുന്നു.." : isImgQ ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..";
+  job.progress = 5; job.timeText = "⏳ 0 സെക്കൻഡ്";
+  aiSetCard(job, job.title, job.progress, job.timeText);
+  let sec = 0;
+  const timer = setInterval(() => {
+    if(job.gen !== aiGen){ clearInterval(timer); return; }
+    if(aiActiveJob !== job) return;
+    sec++;
+    job.progress = Math.min(95, 5 + sec * 3);
+    job.timeText = "⏳ " + sec + " സെക്കൻഡ്";
+    aiSetCard(job, null, job.progress, job.timeText);
+    aiTickWaiting();
   }, 1000);
-  if(box){ box.appendChild(wait); box.scrollTop = box.scrollHeight; }
   let ans;
-  try{ ans = await aiFetch(q); }
-  catch(e){ ans = "😔 ക്ഷമിക്കണം, ഇപ്പോൾ AI-യെ കിട്ടുന്നില്ല (" + (e && e.message ? e.message : "error") + "). Internet നോക്കി വീണ്ടും ചോദിക്കൂ."; }
-  aiBusy = false;
+  try{
+    const local = aiLocal(job.q, job.mode);
+    if(local) ans = local;
+    else ans = await aiFetch(job.q, job.mode);
+  }catch(e){
+    ans = "😔 ക്ഷമിക്കണം, ഇപ്പോൾ AI-യെ കിട്ടുന്നില്ല (" + (e && e.message ? e.message : "error") + "). Internet നോക്കി വീണ്ടും ചോദിക്കൂ.";
+  }finally{ clearInterval(timer); }
+  if(job.gen !== aiGen) return;
   aiHistory.push({role:"assistant", content:ans}); aiSave(); renderAi();
-  if(aiQueue.length) askAi(aiQueue.shift());
-};
+}
 renderAi();
 
 function tick(){
@@ -2146,6 +2236,7 @@ onAuthStateChanged(auth, u => {
   }
 });
 setTimeout(() => { if(!enteredUid){ const sv = savedGuest(); if(sv) enter(sv); } }, 2500);
+}
 </script>
 </body>
 </html>
