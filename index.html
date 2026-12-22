@@ -2049,13 +2049,49 @@ window.askAi = async () => {
   const isWishQ = /ആശംസ/.test(q);
   const label = (isImgQ || isWishQ) ? "" : null;
   aiHistory.push(label !== null ? {role:"user", content:q, display:label} : {role:"user", content:q}); aiSave(); renderAi();
+  if(isImgQ){
+    let last = 0; try{ last = +localStorage.getItem("thee_img_at") || 0; }catch(e){}
+    let remain = Math.ceil((45000 - (Date.now() - last)) / 1000);
+    if(last && remain > 0){
+      const box0 = $("aiMsgs");
+      const cd = document.createElement("div");
+      cd.className = "aimsg ai"; cd.id = "aiWait";
+      if(box0){ box0.appendChild(cd); box0.scrollTop = box0.scrollHeight; }
+      cd.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
+        '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
+        '<i id="aiCdBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
+        '<div id="aiCdTime"></div>';
+      const totalCd = remain;
+      while(remain > 0){
+        const bar = $("aiCdBar"), tm = $("aiCdTime");
+        if(bar) bar.style.width = ((totalCd - remain) / totalCd * 100) + "%";
+        if(tm) tm.textContent = "⏳ " + remain + " സെക്കൻഡ്";
+        await new Promise(r => setTimeout(r, 1000));
+        remain--;
+      }
+      cd.remove();
+    }
+    try{ localStorage.setItem("thee_img_at", String(Date.now())); }catch(e){}
+  }
   const local = aiLocal(q);
   if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
   aiLastAt = Date.now();
   aiBusy = true;
   const box = $("aiMsgs");
   const wait = document.createElement("div");
-  wait.className = "aimsg ai"; wait.id = "aiWait"; wait.textContent = isWishQ ? "👨🏻‍💻 ആശംസ എഴുതുന്നു.." : isImgQ ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..";
+  wait.className = "aimsg ai"; wait.id = "aiWait";
+  wait.innerHTML = (isWishQ ? "👨🏻‍💻 ആശംസ എഴുതുന്നു.." : isImgQ ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..") +
+    '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
+    '<i id="aiWaitBar" style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
+    '<div id="aiWaitTime">⏳ 0 സെക്കൻഡ്</div>';
+  let waitSec = 0;
+  const waitTimer = setInterval(() => {
+    waitSec++;
+    const bar = $("aiWaitBar"), tm = $("aiWaitTime");
+    if(!bar || !tm){ clearInterval(waitTimer); return; }
+    bar.style.width = Math.min(95, 5 + waitSec * 3) + "%";
+    tm.textContent = "⏳ " + waitSec + " സെക്കൻഡ്";
+  }, 1000);
   if(box){ box.appendChild(wait); box.scrollTop = box.scrollHeight; }
   let ans;
   try{ ans = await aiFetch(q); }
