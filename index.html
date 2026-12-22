@@ -1773,7 +1773,7 @@ function aiFormat(t){
 function renderAi(){
   const box = $("aiMsgs"); if(!box) return;
   if(!aiHistory.length){
-    box.innerHTML = '<div class="aimsg ai">🤖 ഹായ്! ഞാൻ <b>TheeApp AI</b> ആണ്.\nചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം — എല്ലാം ചെയ്യാം. മുകളിലെ ബട്ടണുകളിൽ ഒന്ന് തിരഞ്ഞെടുത്ത് ചോദിക്കൂ 🔥</div>';
+    box.innerHTML = '<div class="aimsg ai">🤹🏻‍♀️ ഹായ്! ഞാൻ <b>TheeApp AI</b> ആണ്.\nചോദ്യം, എഴുത്ത്, പഠനം, കഥ, വിവർത്തനം, ചിത്രം — എല്ലാം ചെയ്യാം. മുകളിലെ ബട്ടണുകളിൽ ഒന്ന് തിരഞ്ഞെടുത്ത് ചോദിക്കൂ 🔥</div>';
     return;
   }
   box.innerHTML = aiHistory.map((m, i) => {
@@ -1786,7 +1786,7 @@ function renderAi(){
         '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
         (i === aiHistory.length - 1 ? '<button onclick="regenAi()">🔄 വീണ്ടും</button>' : "") + '</div>' : "";
     return '<div class="aimsg ' + (m.role === "user" ? "me" : "ai") + '">' +
-      (m.role === "user" ? "" : "🤖 ") + body + acts + "</div>";
+      (m.role === "user" ? "" : "🤹🏻‍♀️ ") + body + acts + "</div>";
   }).join("");
   box.scrollTop = box.scrollHeight;
 }
