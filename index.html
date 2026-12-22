@@ -1784,6 +1784,7 @@ function renderAi(){
     return;
   }
   box.innerHTML = aiHistory.map((m, i) => {
+    if(m.display === "") return "";
     let body = aiFormat(m.display || m.content);
     const img = m.content.match(/^\[img\](\S+)$/);
     if(img) body = '<span class="aiMaking">👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു..</span><img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" onload="this.previousElementSibling.remove()" onerror="this.previousElementSibling.textContent=\'😔 ചിത്രം വന്നില്ല, വീണ്ടും ശ്രമിക്കൂ\'">';
@@ -2046,8 +2047,8 @@ window.askAi = async () => {
   input.value = "";
   const isImgQ = /ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(q) || aiMode === "image";
   const isWishQ = /ആശംസ/.test(q);
-  const label = isImgQ ? "🎨 ചിത്രം ഉണ്ടാക്കൂ" : isWishQ ? "🎄 ആശംസ" : "";
-  aiHistory.push(label ? {role:"user", content:q, display:label} : {role:"user", content:q}); aiSave(); renderAi();
+  const label = (isImgQ || isWishQ) ? "" : null;
+  aiHistory.push(label !== null ? {role:"user", content:q, display:label} : {role:"user", content:q}); aiSave(); renderAi();
   const local = aiLocal(q);
   if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
   aiLastAt = Date.now();
