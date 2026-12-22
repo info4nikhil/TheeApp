@@ -1770,7 +1770,7 @@ window.unbanUser = async id => {
 // ===== TheeApp AI agent =====
 let aiHistory = [];
 try{ aiHistory = JSON.parse(localStorage.getItem("thee_ai_history") || "[]"); }catch(e){ aiHistory = []; }
-let aiBusy = false, aiLastAt = 0;
+let aiBusy = false, aiLastAt = 0; const aiQueue = [];
 
 function aiSave(){ try{ localStorage.setItem("thee_ai_history", JSON.stringify(aiHistory.slice(-40))); }catch(e){} }
 function aiFormat(t){
@@ -2040,11 +2040,22 @@ async function aiFetch(q){
   }
 }
 
-window.askAi = async () => {
-  if(aiBusy) return;
+window.askAi = async (queuedQ) => {
   const input = $("aiInput"); if(!input) return;
-  const q = input.value.trim(); if(!q) return;
-  input.value = "";
+  const q = (queuedQ || input.value).trim(); if(!q) return;
+  if(!queuedQ) input.value = "";
+  if(aiBusy){
+    aiQueue.push(q);
+    const box0 = $("aiMsgs");
+    const qw = document.createElement("div");
+    qw.className = "aimsg ai"; qw.dataset.queue = "1";
+    qw.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
+      '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
+      '<i style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px"></i></div>' +
+      "<div>⏳ ഊഴം കാത്തിരിക്കുന്നു..</div>";
+    if(box0){ box0.appendChild(qw); box0.scrollTop = box0.scrollHeight; }
+    return;
+  }
   const isImgQ = /ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(q) || aiMode === "image";
   const isWishQ = /ആശംസ/.test(q);
   const label = (isImgQ || isWishQ) ? "" : null;
@@ -2057,13 +2068,14 @@ window.askAi = async () => {
       const cd = document.createElement("div");
       cd.className = "aimsg ai"; cd.id = "aiWait";
       if(box0){ box0.appendChild(cd); box0.scrollTop = box0.scrollHeight; }
+      const cdUid = Date.now() + Math.floor(Math.random()*9999);
       cd.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
         '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
-        '<i id="aiCdBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
-        '<div id="aiCdTime"></div>';
+        '<i id="aiCdBar' + cdUid + '" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px;transition:width 1s linear"></i></div>' +
+        '<div id="aiCdTime' + cdUid + '"></div>';
       const totalCd = remain;
       while(remain > 0){
-        const bar = $("aiCdBar"), tm = $("aiCdTime");
+        const bar = $("aiCdBar" + cdUid), tm = $("aiCdTime" + cdUid);
         if(bar) bar.style.width = ((totalCd - remain) / totalCd * 100) + "%";
         if(tm) tm.textContent = "⏳ " + remain + " സെക്കൻഡ്";
         await new Promise(r => setTimeout(r, 1000));
@@ -2074,7 +2086,7 @@ window.askAi = async () => {
     try{ localStorage.setItem("thee_img_at", String(Date.now())); }catch(e){}
   }
   const local = aiLocal(q);
-  if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
+  if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); if(aiQueue.length) askAi(aiQueue.shift()); return; }
   aiLastAt = Date.now();
   aiBusy = true;
   const box = $("aiMsgs");
@@ -2098,6 +2110,7 @@ window.askAi = async () => {
   catch(e){ ans = "😔 ക്ഷമിക്കണം, ഇപ്പോൾ AI-യെ കിട്ടുന്നില്ല (" + (e && e.message ? e.message : "error") + "). Internet നോക്കി വീണ്ടും ചോദിക്കൂ."; }
   aiBusy = false;
   aiHistory.push({role:"assistant", content:ans}); aiSave(); renderAi();
+  if(aiQueue.length) askAi(aiQueue.shift());
 };
 renderAi();
 
