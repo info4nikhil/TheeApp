@@ -2,17 +2,25 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://api.kilo.ai" crossorigin>
-<link rel="preconnect" href="https://image.pollinations.ai" crossorigin>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.kilo.ai https://text.pollinations.ai; frame-src https://accounts.google.com https://theeapp-new.firebaseapp.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.kilo.ai https://text.pollinations.ai https://image.pollinations.ai; frame-src https://accounts.google.com https://theeapp-new.firebaseapp.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Baloo+Chettan+2:wght@500;700;800&family=Poppins:wght@500;700;900&display=swap" rel="stylesheet">
 <title>TheeApp 🔥</title>
 <style>
+@font-face{font-family:'Manjari';font-style:normal;font-display:swap;font-weight:400;src:url(./vendor/fonts/manjari-malayalam-400-normal.woff2) format('woff2');unicode-range:U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC,U+A830-A832}
+@font-face{font-family:'Manjari';font-style:normal;font-display:swap;font-weight:400;src:url(./vendor/fonts/manjari-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manjari';font-style:normal;font-display:swap;font-weight:700;src:url(./vendor/fonts/manjari-malayalam-700-normal.woff2) format('woff2');unicode-range:U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC,U+A830-A832}
+@font-face{font-family:'Manjari';font-style:normal;font-display:swap;font-weight:700;src:url(./vendor/fonts/manjari-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:500;src:url(./vendor/fonts/baloo-chettan-2-malayalam-500-normal.woff2) format('woff2');unicode-range:U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC,U+A830-A832}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:500;src:url(./vendor/fonts/baloo-chettan-2-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:700;src:url(./vendor/fonts/baloo-chettan-2-malayalam-700-normal.woff2) format('woff2');unicode-range:U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC,U+A830-A832}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:700;src:url(./vendor/fonts/baloo-chettan-2-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:800;src:url(./vendor/fonts/baloo-chettan-2-malayalam-800-normal.woff2) format('woff2');unicode-range:U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC,U+A830-A832}
+@font-face{font-family:'Baloo Chettan 2';font-style:normal;font-display:swap;font-weight:800;src:url(./vendor/fonts/baloo-chettan-2-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-display:swap;font-weight:500;src:url(./vendor/fonts/poppins-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-display:swap;font-weight:700;src:url(./vendor/fonts/poppins-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-display:swap;font-weight:900;src:url(./vendor/fonts/poppins-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 *{box-sizing:border-box;font-family:system-ui}body{margin:0;background:linear-gradient(160deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh}
 .box{max-width:480px;margin:auto;padding:18px}
 .logo{font-size:44px;font-weight:900;text-align:center;margin:24px 0 4px;background:linear-gradient(90deg,#ff512f,#dd2476,#ffcc00);-webkit-background-clip:text;color:transparent}
@@ -450,16 +458,24 @@ window.exportAiChat = () => {
   a.download = "TheeApp-AI-chat.txt"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg = window.regenAi =
+window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
 window.copyRules = window.renderAdmin = window.approveStory = window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
+<script type="importmap">{"imports":{"https://www.gstatic.com/firebasejs/13.5.1/":"./vendor/firebase/"}}</script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limitToLast, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { initializeApp } from "./vendor/firebase/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously } from "./vendor/firebase/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limitToLast, serverTimestamp, doc, setDoc, getDoc, deleteDoc, updateDoc, where } from "./vendor/firebase/firebase-firestore.js";
 
-const app = initializeApp({apiKey:"AIzaSyDzMJ9QuiKvQ1LGHfv8oANRRFPtj-mekpM",authDomain:"theeapp-new.firebaseapp.com",projectId:"theeapp-new",storageBucket:"theeapp-new.firebasestorage.app",messagingSenderId:"952625034710",appId:"1:952625034710:web:6b291d1513cc6165966077",measurementId:"G-NVYXFDVQ89"});
+const firebaseConfig = window.THEE_FIREBASE_CONFIG;
+if(!firebaseConfig || !firebaseConfig.apiKey){
+  const banner = document.createElement("div");
+  banner.style.cssText = "position:sticky;top:0;z-index:99;padding:10px;background:#3a2f00;color:#ffe680;font:600 13px system-ui;text-align:center";
+  banner.textContent = "⚙️ Firebase config ലഭ്യമല്ല — window.THEE_FIREBASE_CONFIG നൽകിയാൽ ആപ്പ് പ്രവർത്തിക്കും.";
+  document.body.prepend(banner);
+}else{
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const isGuest = () => !me.uid || me.uid === "guest" || String(me.uid).startsWith("guest-");
@@ -468,8 +484,15 @@ let guestMsgTimes = [];
 const guestBlock = msg => { alert(msg + "\n\nGoogle connect ചെയ്താൽ: 📞 Voice call • 📹 Video call • 📷 ഫോട്ടോ story • 💬 Personal message • 🖼️ Profile ഫോട്ടോ • 🔗 Link"); };
 let me = {name:"Guest", icon:"🔥", uid:"guest", photo:"", bio:"", mood:"", theme:localStorage.getItem("thee_theme") || "#dd2476"};
 let icon = "🔥", storyBg = "fire", enteredUid = null, currentPage = "chats";
-let replyToText = "", unread = 0, firstMsgLoad = true, lastMsgTotal = 0;
+let replyToText = "", unread = 0, firstMsgLoad = true, knownMsgIds = null;
 let allMessages = [], allStories = [], allWishes = [], allReactions = [];
+let approvedStories = [], myPendingStories = [], adminAllStories = [];
+function mergeStories(){
+  const map = new Map();
+  [adminAllStories, approvedStories, myPendingStories].forEach(list => list.forEach(s => map.set(s.id, s)));
+  allStories = [...map.values()].sort((a,b) => (tsDate(a.createdAt)?.getTime() || 0) - (tsDate(b.createdAt)?.getTime() || 0));
+  renderStories();
+}
 const listening = {};
 
 const icons = ["🔥","😎","🦁","🐼","🦊","⭐","🎅","🎄"];
@@ -558,7 +581,7 @@ window.pickStoryBg = (el, bg) => {
   el.classList.add("sel");
 };
 function saveUser(){
-  try{ localStorage.setItem("thee_user", JSON.stringify(me)); }catch(e){}
+  try{ const {email, ...saved} = me; localStorage.setItem("thee_user", JSON.stringify(saved)); }catch(e){}
   if(me.uid && me.uid !== "guest" && !String(me.uid).startsWith("guest-")){
     setDoc(doc(db, "users", me.uid),
       {name:me.name, icon:me.icon, photo:me.photo || "", bio:me.bio || "", mood:me.mood || "", theme:me.theme || "#dd2476", lastSeen:serverTimestamp()},
@@ -617,7 +640,7 @@ function renderOnline(online){
   box.innerHTML = `<div class="onlinehead">🟢 ഓൺലൈനിൽ ${online.length} പേർ</div>` +
     (others.length
       ? `<div class="onlinerow">` + others.map(u =>
-          `<button class="onlineperson" onclick="openOnlineProfile('${u.uid}')"><span class="ring">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(u.icon || "🔥")}<span class="dot"></span></span>${esc((u.name || "Guest").split(" ")[0])}</button>`).join("") + `</div>`
+          `<button class="onlineperson" onclick="openOnlineProfile('${sid(u.uid)}')"><span class="ring">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(u.icon || "🔥")}<span class="dot"></span></span>${esc((u.name || "Guest").split(" ")[0])}</button>`).join("") + `</div>`
       : `<div class="empty">ഇപ്പോൾ മറ്റാരും ഓൺലൈനിൽ ഇല്ല.</div>`);
   const fc = $("fireCount2"); if(fc) fc.textContent = online.length;
 }
@@ -718,17 +741,18 @@ window.logout = async () => {
 };
 window.clearLocal = async () => {
   if(!confirm("ഈ ഫോണിലെ TheeApp data clear ചെയ്യണോ?")) return;
-  ["thee_user","thee_guest_uid","thee_streak","thee_theme"].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  ["thee_user","thee_guest_uid","thee_streak","thee_theme","thee_ai_history","thee_ai_memory","thee_ai_persona","thee_ai_mode","thee_dm_seen","thee_img_at"].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   try{ await signOut(auth); }catch(e){}
   location.reload();
 };
 
+const sid = v => String(v ?? "").replace(/[^A-Za-z0-9_-]/g, "");
 function reactionHtml(type, id){
   const list = allReactions.filter(r => r.targetType === type && r.targetId === id);
   return ["❤️","🔥","😂"].map(e => {
     const n = list.filter(r => r.emoji === e).length;
     const mine = list.some(r => r.emoji === e && r.uid === me.uid);
-    return `<button class="${mine ? "mine" : ""}" onclick="react('${type}','${id}','${e}')">${e}${n ? " " + n : ""}</button>`;
+    return `<button class="${mine ? "mine" : ""}" onclick="react('${sid(type)}','${sid(id)}','${sid(e)}')">${e}${n ? " " + n : ""}</button>`;
   }).join("");
 }
 window.react = async (type, id, emoji) => {
@@ -750,7 +774,7 @@ window.deletePost = async (col, id) => {
 };
 function deleteBtn(col, item){
   return (auth.currentUser && auth.currentUser.uid === item.uid)
-    ? `<button onclick="deletePost('${col}','${item.id}')">🗑 Delete</button>` : "";
+    ? `<button onclick="deletePost('${sid(col)}','${sid(item.id)}')">🗑 Delete</button>` : "";
 }
 
 let msgShowCount = 5;
@@ -763,11 +787,11 @@ window.renderMessages = () => {
     ? `<button class="loadolder" onclick="loadOlderMsgs()">⬆️ മുമ്പുള്ളത് കാണിക്കൂ</button>` : "";
   box.innerHTML = olderBtn + (list.length ? list.map(m => `
     <div class="msg ${m.uid === me.uid ? "own" : ""}">
-      <div class="meta"><span class="clickable" onclick="openPostProfile('message','${m.id}')">${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
+      <div class="meta"><span class="clickable" onclick="openPostProfile('message','${sid(m.id)}')">${esc(m.icon || "🔥")} ${esc(m.name || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
       ${m.replyTo ? `<div class="quote">↩ ${esc(m.replyTo)}</div>` : ""}
       <div>${esc(m.text || "")}</div>
       <div class="actions">${reactionHtml("message", m.id)}
-        <button onclick="setReply('${m.id}')">↩ Reply</button>${deleteBtn("messages", m)}
+        <button onclick="setReply('${sid(m.id)}')">↩ Reply</button>${deleteBtn("messages", m)}
       </div>
     </div>`).join("")
     : `<div class="empty">ഇതുവരെ മെസേജില്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 🔥</div>`);
@@ -784,7 +808,7 @@ window.cancelReply = () => { replyToText = ""; $("replyBar").style.display = "no
 
 function renderStories(){
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const list = allStories.filter(st => { const d = tsDate(st.createdAt); return (!d || d.getTime() >= cutoff) && (st.status !== "pending" || st.uid === me.uid); });
+  const list = allStories.filter(st => { const d = tsDate(st.createdAt); return (!d || d.getTime() >= cutoff) && (st.status !== "pending" || st.uid === me.uid || isAdmin()); });
   const seen = new Set(), people = [];
   list.slice().reverse().forEach(st => {
     const key = st.uid || st.name || st.id;
@@ -793,7 +817,7 @@ function renderStories(){
   const row = $("storyRow"); if(!row) return;
   row.innerHTML =
     `<button class="storycircle" onclick="toggleStoryComposer()"><span class="ring">${esc((typeof me !== "undefined" && me && me.icon) || "🔥")}<span class="plus">+</span></span>Your Story</button>` +
-    people.map(st => `<button class="storycircle" onclick="openStory('${st.id}')"><span class="ring">${st.photo ? `<img src="${esc(st.photo)}" alt="">` : esc(st.icon || "⭕")}</span>${esc((st.name || "Guest").split(" ")[0])}</button>`).join("");
+    people.map(st => `<button class="storycircle" onclick="openStory('${sid(st.id)}')"><span class="ring">${st.photo ? `<img src="${esc(st.photo)}" alt="">` : esc(st.icon || "⭕")}</span>${esc((st.name || "Guest").split(" ")[0])}</button>`).join("");
   const fc = $("fireCount"); if(fc) fc.textContent = list.length;
   renderCounts();
 }
@@ -824,10 +848,10 @@ function renderWishes(){
   if(!$("wishList")) return;
   $("wishList").innerHTML = allWishes.length ? allWishes.slice().reverse().map(w => `
     <div class="wishcard">
-      <small><span class="clickable" onclick="openPostProfile('wish','${w.id}')">${esc(w.icon || "🎄")} ${esc(w.name || "Guest")}</span> · ${esc(timeAgo(w.createdAt))}</small>
+      <small><span class="clickable" onclick="openPostProfile('wish','${sid(w.id)}')">${esc(w.icon || "🎄")} ${esc(w.name || "Guest")}</span> · ${esc(timeAgo(w.createdAt))}</small>
       <div style="font-size:17px;margin:6px 0">${esc(w.text || "")}</div>
       <div class="actions">${reactionHtml("wish", w.id)}
-        <button onclick="shareWish('${w.id}')">↗ Share</button>${deleteBtn("thee_wishes", w)}
+        <button onclick="shareWish('${sid(w.id)}')">↗ Share</button>${deleteBtn("thee_wishes", w)}
       </div>
     </div>`).join("")
     : `<div class="empty">ഇതുവരെ wish ഇല്ല. ആദ്യത്തെ wish അയക്കൂ! 🎄</div>`;
@@ -873,11 +897,11 @@ function listenAll(){
   if(!listening.messages){
     listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt"), limitToLast(50)), s => {
       const docs = s.docs.map(d => ({id:d.id, ...d.data()}));
-      if(!firstMsgLoad && currentPage !== "chats" && docs.length > lastMsgTotal){
-        unread += docs.slice(lastMsgTotal).filter(m => m.uid !== me.uid).length;
-        renderBadge();
+      if(knownMsgIds && currentPage !== "chats"){
+        const fresh = docs.filter(m => !knownMsgIds.has(m.id) && m.uid !== me.uid).length;
+        if(fresh){ unread += fresh; renderBadge(); }
       }
-      lastMsgTotal = docs.length;
+      knownMsgIds = new Set(docs.map(m => m.id));
       allMessages = docs;
       window.renderMessages();
       firstMsgLoad = false;
@@ -885,8 +909,11 @@ function listenAll(){
     }, () => chatErr("മെസേജുകൾ ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് / Firestore rules നോക്കൂ."));
   }
   if(!listening.stories){
-    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt"), limitToLast(50)), s => {
-      allStories = s.docs.map(d => ({id:d.id, ...d.data()})); renderStories();
+    listening.stories = onSnapshot(query(collection(db, "thee_stories"), where("status", "==", "approved"), orderBy("createdAt"), limitToLast(50)), s => {
+      approvedStories = s.docs.map(d => ({id:d.id, ...d.data()})); mergeStories();
+    }, () => {});
+    listening.myStories = onSnapshot(query(collection(db, "thee_stories"), where("uid", "==", me.uid), where("status", "==", "pending")), s => {
+      myPendingStories = s.docs.map(d => ({id:d.id, ...d.data()})); mergeStories();
     }, () => {});
   }
   if(!listening.wishes){
@@ -945,11 +972,11 @@ window.pickStoryPhoto = e => {
   const url = URL.createObjectURL(f);
   const img = new Image();
   img.onload = () => {
-    const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+    const scale = Math.min(1, 512 / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    storyPhoto = c.toDataURL("image/jpeg", .72);
+    storyPhoto = c.toDataURL("image/jpeg", .7);
     URL.revokeObjectURL(url);
     const prev = $("storyPhotoPreview");
     if(prev){ prev.src = storyPhoto; prev.style.display = ""; }
@@ -1074,7 +1101,7 @@ function renderDM(){
       <div class="meta"><span>${esc(m.senderIcon || "🔥")} ${esc(m.senderName || "Guest")}</span><span>${esc(fmtTime(m.createdAt))}</span></div>
       <div>${esc(m.text || "")}</div>
       ${auth.currentUser && auth.currentUser.uid === m.senderUid
-        ? `<div class="actions"><button onclick="deletePost('private_messages','${m.id}')">🗑 Delete</button></div>` : ""}
+        ? `<div class="actions"><button onclick="deletePost('private_messages','${sid(m.id)}')">🗑 Delete</button></div>` : ""}
     </div>`).join("")
     : `<div class="empty">ഇതുവരെ personal message ഇല്ല. ആദ്യത്തെ മെസേജ് അയക്കൂ! 💬</div>`;
   box.scrollTop = box.scrollHeight;
@@ -1117,7 +1144,7 @@ function renderInbox(){
     const otherIcon = m.senderUid === me.uid ? "👤" : (m.senderIcon || "👤");
     const n = allDMs.filter(x => x.convId === m.convId && x.senderUid !== me.uid &&
       (tsDate(x.createdAt)?.getTime() || 0) > (seen[m.convId] || 0)).length;
-    return `<div class="inboxitem" onclick="openDMWith('${esc(otherUid)}','${esc(otherName).replace(/'/g,"")}','${esc(otherIcon)}')">
+    return `<div class="inboxitem" onclick="openDMWith('${sid(otherUid)}','${esc(otherName).replace(/'/g,"")}','${esc(otherIcon)}')">
       <div><b>${esc(otherIcon)} ${esc(otherName)}</b><small>${esc(m.text || "")}</small></div>
       <div>${n ? `<span class="dm-unread">${n}</span>` : ""}<small>${esc(timeAgo(m.createdAt))}</small></div>
     </div>`;
@@ -1651,31 +1678,33 @@ window.addEventListener("beforeunload", () => {
 
 
 // Firestore rules copy ചെയ്യാൻ മാത്രം ഈ ഫയലിൽ വെച്ചിരിക്കുന്നു.
-const THEE_RULES = "// TheeApp — Firestore Rules (personal message + Admin + Voice / Video Call ഉൾപ്പെടെ)\n// എങ്ങനെ ഇടാം:\n// 1. Firebase Console തുറക്കൂ: console.firebase.google.com\n// 2. theeapp-new പ്രോജക്റ്റ് തിരഞ്ഞെടുക്കൂ\n// 3. ഇടതുവശത്ത് Firestore Database > Rules\n// 4. അവിടെയുള്ളത് മുഴുവൻ മായ്ച്ച്, താഴെയുള്ള rules മുഴുവൻ paste ചെയ്യൂ\n// 5. Publish അമർത്തൂ\n//\n// കൂടാതെ Guest-നും personal message കിട്ടാൻ:\n// Firebase Console > Authentication > Sign-in method >\n// Anonymous > Enable ചെയ്ത് Save ചെയ്യൂ.\n//\n// TheeApp-video-call.html-ന് വേണ്ടിയാണ് ഈ rules:\n// messages, thee_stories, thee_wishes, reactions,\n// private_messages (personal message), users (profile),\n// calls (voice/video call സിഗ്നൽ മാത്രം; ശബ്ദവും വീഡിയോയും ഫോണിൽ നിന്ന് ഫോണിലേക്ക്)\n//\n// Personal message ആ രണ്ട് പേർക്ക് മാത്രമേ വായിക്കാൻ കഴിയൂ,\n// Admin-നും കാണില്ല.\n// Profile (പേര്, photo, bio, mood) മറ്റുള്ളവർക്ക് കാണാം,\n// പക്ഷേ സ്വന്തം profile മാത്രമേ മാറ്റാൻ കഴിയൂ.\n// Admin delete / ban പ്രവർത്തിക്കാൻ താഴെ isAdmin()-ൽ\n// YOUR_GOOGLE_EMAIL@example.com എന്നതിന് പകരം\n// നിങ്ങളുടെ Google email ഇടണം. അതേ email HTML ഫയലിലെ\n// ADMIN_EMAILS-ലും ഇടണം.\n// സ്വന്തം Google/Guest post മാത്രമേ delete ചെയ്യാൻ കഴിയൂ.\n\nrules_version = '2';\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    function validPost() {\n      return request.resource.data.text is string\n        && request.resource.data.text.size() > 0\n        && request.resource.data.text.size() <= 500\n        && request.resource.data.name is string\n        && request.resource.data.name.size() <= 80\n        && request.resource.data.uid is string\n        && request.resource.data.uid.size() <= 128\n        && request.resource.data.createdAt == request.time;\n    }\n\n    function ownPost() {\n      return request.auth != null\n        && request.auth.uid == resource.data.uid;\n    }\n\n    function isAdmin() {\n      return request.auth != null\n        && 'email' in request.auth.token\n        && request.auth.token.email in\n             ['YOUR_GOOGLE_EMAIL@example.com'];\n    }\n\n    function isBanned() {\n      return request.auth != null\n        && exists(/databases/$(database)/documents/banned/$(request.auth.uid));\n    }\n\n    match /messages/{messageId} {\n      allow read: if true;\n      allow create: if validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && (!('replyTo' in request.resource.data)\n            || (request.resource.data.replyTo is string\n                && request.resource.data.replyTo.size() <= 160))\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'uid', 'createdAt', 'replyTo']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /thee_stories/{storyId} {\n      allow read: if true;\n      allow create: if validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && request.resource.data.bg in\n             ['fire', 'green', 'pink', 'blue', 'gold']\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'bg', 'uid', 'createdAt']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /thee_wishes/{wishId} {\n      allow read: if true;\n      allow create: if validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'uid', 'createdAt']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /reactions/{reactionId} {\n      allow read: if true;\n      allow create: if !isBanned()\n        && request.resource.data.targetType in\n             ['message', 'story', 'wish']\n        && request.resource.data.targetId is string\n        && request.resource.data.targetId.size() <= 128\n        && request.resource.data.emoji in ['❤️', '🔥', '😂']\n        && request.resource.data.uid is string\n        && request.resource.data.uid.size() <= 128\n        && request.resource.data.name is string\n        && request.resource.data.name.size() <= 80\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['targetType', 'targetId', 'emoji', 'uid', 'name', 'createdAt']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /private_messages/{messageId} {\n      // ആ രണ്ട് പേർക്ക് മാത്രം വായിക്കാം\n      allow read: if request.auth != null\n        && request.auth.uid in resource.data.participants;\n      allow create: if request.auth != null && !isBanned()\n        && request.resource.data.senderUid == request.auth.uid\n        && request.resource.data.participants is list\n        && request.resource.data.participants.size() == 2\n        && request.auth.uid in request.resource.data.participants\n        && request.resource.data.toUid in request.resource.data.participants\n        && request.resource.data.toUid != request.auth.uid\n        && request.resource.data.convId is string\n        && request.resource.data.convId.size() <= 300\n        && request.resource.data.text is string\n        && request.resource.data.text.size() > 0\n        && request.resource.data.text.size() <= 500\n        && request.resource.data.senderName is string\n        && request.resource.data.senderName.size() <= 80\n        && request.resource.data.senderIcon is string\n        && request.resource.data.senderIcon.size() <= 16\n        && request.resource.data.toName is string\n        && request.resource.data.toName.size() <= 80\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['convId', 'participants', 'senderUid', 'senderName',\n              'senderIcon', 'toUid', 'toName', 'text', 'createdAt']);\n      allow update: if false;\n      allow delete: if request.auth != null\n        && request.auth.uid == resource.data.senderUid;\n    }\n\n\n    match /presence/{uid} {\n      allow read: if request.auth != null;\n      allow create, update: if request.auth != null && request.auth.uid == uid;\n      allow delete: if request.auth != null && request.auth.uid == uid;\n    }\n    match /calls/{callId} {\n      // Voice call ആ രണ്ട് പേർക്ക് മാത്രം. Admin-നും കാണില്ല.\n      function callParticipant() {\n        return request.auth != null\n          && request.auth.uid in resource.data.participants;\n      }\n      function validSdp(s) {\n        return s is map\n          && s.type is string\n          && s.sdp is string\n          && s.sdp.size() <= 20000\n          && s.keys().hasOnly(['type', 'sdp']);\n      }\n      allow read: if callParticipant();\n      allow create: if request.auth != null && !isBanned()\n        && request.resource.data.callerUid == request.auth.uid\n        && request.resource.data.calleeUid is string\n        && request.resource.data.calleeUid != request.auth.uid\n        && request.resource.data.participants is list\n        && request.resource.data.participants.size() == 2\n        && request.auth.uid in request.resource.data.participants\n        && request.resource.data.calleeUid in request.resource.data.participants\n        && request.resource.data.callerName is string\n        && request.resource.data.callerName.size() <= 80\n        && request.resource.data.callerIcon is string\n        && request.resource.data.callerIcon.size() <= 16\n        && request.resource.data.calleeName is string\n        && request.resource.data.calleeName.size() <= 80\n        && request.resource.data.callType in ['voice', 'video']\n        && request.resource.data.status == 'ringing'\n        && validSdp(request.resource.data.offer)\n        && request.resource.data.offer.type == 'offer'\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.updatedAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['callerUid', 'callerName', 'callerIcon', 'calleeUid',\n              'calleeName', 'participants', 'callType', 'status', 'offer',\n              'createdAt', 'updatedAt']);\n      allow update: if callParticipant() && !isBanned()\n        && request.resource.data.diff(resource.data).affectedKeys()\n             .hasOnly(['status', 'answer', 'updatedAt',\n                       'restartOffer', 'restartId',\n                       'restartAnswer', 'restartAnswerId'])\n        && request.resource.data.status in\n             ['ringing', 'accepted', 'rejected', 'ended', 'missed']\n        && (!('answer' in request.resource.data)\n            || (validSdp(request.resource.data.answer)\n                && request.resource.data.answer.type == 'answer'))\n        && (!('restartOffer' in request.resource.data)\n            || (validSdp(request.resource.data.restartOffer)\n                && request.resource.data.restartOffer.type == 'offer'))\n        && (!('restartAnswer' in request.resource.data)\n            || (validSdp(request.resource.data.restartAnswer)\n                && request.resource.data.restartAnswer.type == 'answer'))\n        && (!('restartId' in request.resource.data)\n            || request.resource.data.restartId is int)\n        && (!('restartAnswerId' in request.resource.data)\n            || request.resource.data.restartAnswerId is int)\n        && request.resource.data.updatedAt == request.time;\n      allow delete: if callParticipant();\n\n      match /callerCandidates/{candidateId} {\n        allow read: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n        allow create: if request.auth != null && !isBanned()\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants\n          && request.resource.data.candidate is map\n          && request.resource.data.createdAt == request.time\n          && request.resource.data.keys().hasOnly(\n               ['candidate', 'createdAt']);\n        allow update: if false;\n        allow delete: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n      }\n\n      match /calleeCandidates/{candidateId} {\n        allow read: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n        allow create: if request.auth != null && !isBanned()\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants\n          && request.resource.data.candidate is map\n          && request.resource.data.createdAt == request.time\n          && request.resource.data.keys().hasOnly(\n               ['candidate', 'createdAt']);\n        allow update: if false;\n        allow delete: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n      }\n    }\n\n    match /banned/{uid} {\n      // സ്വന്തം ban status നോക്കാം, Admin-ന് എല്ലാം കാണാം\n      allow read: if isAdmin()\n        || (request.auth != null && request.auth.uid == uid);\n      allow create, update: if isAdmin()\n        && request.resource.data.keys().hasOnly(['name', 'by', 'at']);\n      allow delete: if isAdmin();\n    }\n\n    match /users/{uid} {\n      // Profile മറ്റുള്ളവർക്ക് കാണാം, മാറ്റാൻ സ്വന്തം account-ന് മാത്രം\n      allow read: if true;\n      allow create, update: if request.auth != null\n        && request.auth.uid == uid\n        && (!('theme' in request.resource.data)\n            || (request.resource.data.theme is string\n                && request.resource.data.theme.size() <= 20))\n        && request.resource.data.keys().hasOnly(\n             ['name', 'icon', 'photo', 'bio', 'mood', 'theme', 'lastSeen']);\n      allow delete: if false;\n    }\n\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}\n";
+const THEE_RULES = "// TheeApp — Firestore Rules (personal message + Admin + Voice / Video Call ഉൾപ്പെടെ)\n// എങ്ങനെ ഇടാം:\n// 1. Firebase Console തുറക്കൂ: console.firebase.google.com\n// 2. theeapp-new പ്രോജക്റ്റ് തിരഞ്ഞെടുക്കൂ\n// 3. ഇടതുവശത്ത് Firestore Database > Rules\n// 4. അവിടെയുള്ളത് മുഴുവൻ മായ്ച്ച്, താഴെയുള്ള rules മുഴുവൻ paste ചെയ്യൂ\n// 5. Publish അമർത്തൂ\n//\n// കൂടാതെ Guest-നും personal message കിട്ടാൻ:\n// Firebase Console > Authentication > Sign-in method >\n// Anonymous > Enable ചെയ്ത് Save ചെയ്യൂ.\n//\n// TheeApp-video-call.html-ന് വേണ്ടിയാണ് ഈ rules:\n// messages, thee_stories, thee_wishes, reactions,\n// private_messages (personal message), users (profile),\n// calls (voice/video call സിഗ്നൽ മാത്രം; ശബ്ദവും വീഡിയോയും ഫോണിൽ നിന്ന് ഫോണിലേക്ക്)\n//\n// Personal message ആ രണ്ട് പേർക്ക് മാത്രമേ വായിക്കാൻ കഴിയൂ,\n// Admin-നും കാണില്ല.\n// Profile (പേര്, photo, bio, mood) മറ്റുള്ളവർക്ക് കാണാം,\n// പക്ഷേ സ്വന്തം profile മാത്രമേ മാറ്റാൻ കഴിയൂ.\n// Admin delete / ban പ്രവർത്തിക്കാൻ താഴെ isAdmin()-ൽ\n// YOUR_GOOGLE_EMAIL@example.com എന്നതിന് പകരം\n// നിങ്ങളുടെ Google email ഇടണം. അതേ email HTML ഫയലിലെ\n// ADMIN_EMAILS-ലും ഇടണം.\n// സ്വന്തം Google/Guest post മാത്രമേ delete ചെയ്യാൻ കഴിയൂ.\n\nrules_version = '2';\n\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    function validPost() {\n      return request.resource.data.text is string\n        && request.resource.data.text.size() > 0\n        && request.resource.data.text.size() <= 500\n        && request.resource.data.name is string\n        && request.resource.data.name.size() <= 80\n        && request.resource.data.uid is string\n        && request.resource.data.uid.size() <= 128\n        && request.resource.data.createdAt == request.time;\n    }\n\n    function ownPost() {\n      return request.auth != null\n        && request.auth.uid == resource.data.uid;\n    }\n\n    function isAdmin() {\n      return request.auth != null\n        && 'email' in request.auth.token\n        && request.auth.token.email in\n             ['YOUR_GOOGLE_EMAIL@example.com'];\n    }\n\n    function isBanned() {\n      return request.auth != null\n        && exists(/databases/$(database)/documents/banned/$(request.auth.uid));\n    }\n\n    match /messages/{messageId} {\n      allow read: if true;\n      allow create: if request.auth != null && request.auth.uid == request.resource.data.uid && validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && (!('replyTo' in request.resource.data)\n            || (request.resource.data.replyTo is string\n                && request.resource.data.replyTo.size() <= 160))\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'uid', 'createdAt', 'replyTo']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /thee_stories/{storyId} {\n      allow read: if resource.data.status == 'approved'\n        || (request.auth != null && request.auth.uid == resource.data.uid)\n        || isAdmin();\n      allow create: if request.auth != null && request.auth.uid == request.resource.data.uid\n        && validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && request.resource.data.bg in\n             ['fire', 'green', 'pink', 'blue', 'gold']\n        && request.resource.data.photo is string\n        && request.resource.data.photo.size() <= 700000\n        && request.resource.data.status == (request.resource.data.photo == '' ? 'approved' : 'pending')\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'bg', 'uid', 'createdAt', 'photo', 'status']);\n      allow update: if isAdmin()\n        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])\n        && request.resource.data.status == 'approved';\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /thee_wishes/{wishId} {\n      allow read: if true;\n      allow create: if request.auth != null && request.auth.uid == request.resource.data.uid && validPost() && !isBanned()\n        && request.resource.data.icon is string\n        && request.resource.data.icon.size() <= 16\n        && request.resource.data.keys().hasOnly(\n             ['text', 'name', 'icon', 'uid', 'createdAt']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /reactions/{reactionId} {\n      allow read: if true;\n      allow create: if request.auth != null && request.auth.uid == request.resource.data.uid && !isBanned()\n        && request.resource.data.targetType in\n             ['message', 'story', 'wish']\n        && request.resource.data.targetId is string\n        && request.resource.data.targetId.size() <= 128\n        && request.resource.data.emoji in ['❤️', '🔥', '😂']\n        && request.resource.data.uid is string\n        && request.resource.data.uid.size() <= 128\n        && request.resource.data.name is string\n        && request.resource.data.name.size() <= 80\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['targetType', 'targetId', 'emoji', 'uid', 'name', 'createdAt']);\n      allow update: if false;\n      allow delete: if ownPost() || isAdmin();\n    }\n\n    match /private_messages/{messageId} {\n      // ആ രണ്ട് പേർക്ക് മാത്രം വായിക്കാം\n      allow read: if request.auth != null\n        && request.auth.uid in resource.data.participants;\n      allow create: if request.auth != null && !isBanned()\n        && request.resource.data.senderUid == request.auth.uid\n        && request.resource.data.participants is list\n        && request.resource.data.participants.size() == 2\n        && request.auth.uid in request.resource.data.participants\n        && request.resource.data.toUid in request.resource.data.participants\n        && request.resource.data.toUid != request.auth.uid\n        && request.resource.data.convId is string\n        && request.resource.data.convId.size() <= 300\n        && request.resource.data.text is string\n        && request.resource.data.text.size() > 0\n        && request.resource.data.text.size() <= 500\n        && request.resource.data.senderName is string\n        && request.resource.data.senderName.size() <= 80\n        && request.resource.data.senderIcon is string\n        && request.resource.data.senderIcon.size() <= 16\n        && request.resource.data.toName is string\n        && request.resource.data.toName.size() <= 80\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['convId', 'participants', 'senderUid', 'senderName',\n              'senderIcon', 'toUid', 'toName', 'text', 'createdAt']);\n      allow update: if false;\n      allow delete: if request.auth != null\n        && request.auth.uid == resource.data.senderUid;\n    }\n\n\n    match /presence/{uid} {\n      allow read: if request.auth != null;\n      allow create, update: if request.auth != null && request.auth.uid == uid;\n      allow delete: if request.auth != null && request.auth.uid == uid;\n    }\n    match /calls/{callId} {\n      // Voice call ആ രണ്ട് പേർക്ക് മാത്രം. Admin-നും കാണില്ല.\n      function callParticipant() {\n        return request.auth != null\n          && request.auth.uid in resource.data.participants;\n      }\n      function validSdp(s) {\n        return s is map\n          && s.type is string\n          && s.sdp is string\n          && s.sdp.size() <= 20000\n          && s.keys().hasOnly(['type', 'sdp']);\n      }\n      allow read: if callParticipant();\n      allow create: if request.auth != null && !isBanned()\n        && request.resource.data.callerUid == request.auth.uid\n        && request.resource.data.calleeUid is string\n        && request.resource.data.calleeUid != request.auth.uid\n        && request.resource.data.participants is list\n        && request.resource.data.participants.size() == 2\n        && request.auth.uid in request.resource.data.participants\n        && request.resource.data.calleeUid in request.resource.data.participants\n        && request.resource.data.callerName is string\n        && request.resource.data.callerName.size() <= 80\n        && request.resource.data.callerIcon is string\n        && request.resource.data.callerIcon.size() <= 16\n        && request.resource.data.calleeName is string\n        && request.resource.data.calleeName.size() <= 80\n        && request.resource.data.callType in ['voice', 'video']\n        && request.resource.data.status == 'ringing'\n        && validSdp(request.resource.data.offer)\n        && request.resource.data.offer.type == 'offer'\n        && request.resource.data.createdAt == request.time\n        && request.resource.data.updatedAt == request.time\n        && request.resource.data.keys().hasOnly(\n             ['callerUid', 'callerName', 'callerIcon', 'calleeUid',\n              'calleeName', 'participants', 'callType', 'status', 'offer',\n              'createdAt', 'updatedAt']);\n      allow update: if callParticipant() && !isBanned()\n        && request.resource.data.diff(resource.data).affectedKeys()\n             .hasOnly(['status', 'answer', 'updatedAt',\n                       'restartOffer', 'restartId',\n                       'restartAnswer', 'restartAnswerId'])\n        && request.resource.data.status in\n             ['ringing', 'accepted', 'rejected', 'ended', 'missed']\n        && (!('answer' in request.resource.data)\n            || (validSdp(request.resource.data.answer)\n                && request.resource.data.answer.type == 'answer'))\n        && (!('restartOffer' in request.resource.data)\n            || (validSdp(request.resource.data.restartOffer)\n                && request.resource.data.restartOffer.type == 'offer'))\n        && (!('restartAnswer' in request.resource.data)\n            || (validSdp(request.resource.data.restartAnswer)\n                && request.resource.data.restartAnswer.type == 'answer'))\n        && (!('restartId' in request.resource.data)\n            || request.resource.data.restartId is int)\n        && (!('restartAnswerId' in request.resource.data)\n            || request.resource.data.restartAnswerId is int)\n        && request.resource.data.updatedAt == request.time;\n      allow delete: if callParticipant();\n\n      match /callerCandidates/{candidateId} {\n        allow read: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n        allow create: if request.auth != null && !isBanned()\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants\n          && request.resource.data.candidate is map\n          && request.resource.data.createdAt == request.time\n          && request.resource.data.keys().hasOnly(\n               ['candidate', 'createdAt']);\n        allow update: if false;\n        allow delete: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n      }\n\n      match /calleeCandidates/{candidateId} {\n        allow read: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n        allow create: if request.auth != null && !isBanned()\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants\n          && request.resource.data.candidate is map\n          && request.resource.data.createdAt == request.time\n          && request.resource.data.keys().hasOnly(\n               ['candidate', 'createdAt']);\n        allow update: if false;\n        allow delete: if request.auth != null\n          && request.auth.uid in\n             get(/databases/$(database)/documents/calls/$(callId)).data.participants;\n      }\n    }\n\n    match /banned/{uid} {\n      // സ്വന്തം ban status നോക്കാം, Admin-ന് എല്ലാം കാണാം\n      allow read: if isAdmin()\n        || (request.auth != null && request.auth.uid == uid);\n      allow create, update: if isAdmin()\n        && request.resource.data.keys().hasOnly(['name', 'by', 'at']);\n      allow delete: if isAdmin();\n    }\n\n    match /users/{uid} {\n      // Profile മറ്റുള്ളവർക്ക് കാണാം, മാറ്റാൻ സ്വന്തം account-ന് മാത്രം\n      allow read: if true;\n      allow create, update: if request.auth != null\n        && request.auth.uid == uid\n        && (!('theme' in request.resource.data)\n            || (request.resource.data.theme is string\n                && request.resource.data.theme.size() <= 20))\n        && request.resource.data.keys().hasOnly(\n             ['name', 'icon', 'photo', 'bio', 'mood', 'theme', 'lastSeen']);\n      allow delete: if false;\n    }\n\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}\n";
 window.copyRules = async () => {
   const box = $("rulesText");
-  if(box) box.value = THEE_RULES;
+  const text = rulesText();
+  if(box) box.value = text;
   try{
-    await navigator.clipboard.writeText(THEE_RULES);
+    await navigator.clipboard.writeText(text);
     alert("✅ Rules copy ചെയ്തു. Firebase Console > Firestore Database > Rules-ൽ paste ചെയ്ത് Publish ചെയ്യൂ.");
   }catch(e){
     if(box){ box.focus(); box.select(); }
     alert("Rules താഴെ കാണിച്ചിട്ടുണ്ട്. അത് മുഴുവൻ copy ചെയ്ത് Firebase Console-ൽ paste ചെയ്യൂ.");
   }
 };
-if($("rulesText")) $("rulesText").value = THEE_RULES;
 
 // ===== Admin =====
 // പേര് കൊണ്ട് മാത്രം Admin tab കാണിക്കും. പക്ഷേ delete / ban ശരിക്കും
 // പ്രവർത്തിക്കാൻ, താഴെ നിങ്ങളുടെ Google email ഇടുകയും, അതേ email
 // Firestore rules-ലും ഇടുകയും വേണം. പേര് ആർക്കും copy ചെയ്യാം,
 // email copy ചെയ്യാൻ കഴിയില്ല, അതാണ് സുരക്ഷ.
-const ADMIN_NAMES = ["Nikhil VR"];
-const ADMIN_EMAILS = ["YOUR_GOOGLE_EMAIL@example.com"];
+const ADMIN_EMAIL = "YOUR_GOOGLE_EMAIL@example.com";
+const adminEmailConfigured = ADMIN_EMAIL.includes("@") && !ADMIN_EMAIL.startsWith("YOUR_GOOGLE_EMAIL");
+const rulesText = () => THEE_RULES.replaceAll("YOUR_GOOGLE_EMAIL@example.com", ADMIN_EMAIL);
 let adminUsers = [], adminBanned = [], adminListening = false;
 function isAdmin(){
-  return ADMIN_NAMES.includes(me.name) ||
-    (!!me.email && ADMIN_EMAILS.includes(String(me.email).toLowerCase()));
+  const u = auth.currentUser;
+  return adminEmailConfigured && !!u && !u.isAnonymous &&
+    String(u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
 }
 async function checkBanned(){
   if(!auth.currentUser || isAdmin()) return;
@@ -1703,9 +1732,15 @@ function adminInit(){
     adminBanned = snap.docs.map(d => ({id:d.id, ...d.data()}));
     window.renderAdmin();
   }, () => { adminBanned = []; window.renderAdmin(); });
+  onSnapshot(collection(db, "thee_stories"), snap => {
+    adminAllStories = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    mergeStories();
+    window.renderAdmin();
+  }, () => {});
 }
 window.renderAdmin = () => {
   if(!$("adminUsers") || !isAdmin()) return;
+  if($("rulesText")) $("rulesText").value = rulesText();
   const q = ($("adminSearch").value || "").trim().toLowerCase();
   const match = (...parts) => !q || parts.join(" ").toLowerCase().includes(q);
   $("aUsers").textContent = adminUsers.length;
@@ -1719,19 +1754,19 @@ window.renderAdmin = () => {
       <div class="adminitem"><span>${esc(u.icon || "🔥")} <b>${esc(u.name || "User")}</b>
       ${bannedIds.has(u.id) ? " 🚫" : ""}<br><small>${esc(u.bio || "")} ${esc(u.mood || "")}</small></span>
       ${bannedIds.has(u.id)
-        ? `<button onclick="unbanUser('${u.id}')">✅ Unban</button>`
-        : `<button onclick="banUser('${u.id}')">🚫 Ban</button>`}</div>`).join("")
+        ? `<button onclick="unbanUser('${sid(u.id)}')">✅ Unban</button>`
+        : `<button onclick="banUser('${sid(u.id)}')">🚫 Ban</button>`}</div>`).join("")
     || `<div class="empty">User ഇല്ല.</div>`;
   $("adminBanned").innerHTML = adminBanned
     .filter(b => match(b.name)).map(b => `
       <div class="adminitem"><span>🚫 <b>${esc(b.name || "User")}</b></span>
-      <button onclick="unbanUser('${b.id}')">✅ Unban</button></div>`).join("")
+      <button onclick="unbanUser('${sid(b.id)}')">✅ Unban</button></div>`).join("")
     || `<div class="empty">Ban ചെയ്തവർ ഇല്ല.</div>`;
   const postList = (list, col) => list
     .filter(m => match(m.name, m.text)).slice(-50).reverse().map(m => `
       <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
       <br><small>${esc(timeAgo(m.createdAt))}</small></span>
-      <button onclick="deletePost('${col}','${m.id}')">🗑</button></div>`).join("")
+      <button onclick="deletePost('${sid(col)}','${sid(m.id)}')">🗑</button></div>`).join("")
     || `<div class="empty">ഇല്ല.</div>`;
   $("adminMsgs").innerHTML = postList(allMessages, "messages");
   $("adminStories").innerHTML = postList(allStories.filter(x => x.status !== "pending"), "thee_stories");
@@ -1740,8 +1775,8 @@ window.renderAdmin = () => {
       <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
       ${m.photo ? `<br><img src="${esc(m.photo)}" alt="" style="width:120px;border-radius:12px;margin-top:6px">` : ""}
       <br><small>${esc(timeAgo(m.createdAt))}</small></span>
-      <span><button onclick="approveStory('${m.id}')">✅ അംഗീകരിക്കൂ</button>
-      <button onclick="deletePost('thee_stories','${m.id}')">❌ വേണ്ട</button></span></div>`).join("")
+      <span><button onclick="approveStory('${sid(m.id)}')">✅ അംഗീകരിക്കൂ</button>
+      <button onclick="deletePost('thee_stories','${sid(m.id)}')">❌ വേണ്ട</button></span></div>`).join("")
     : `<div class="empty">കാത്തിരിക്കുന്ന ഫോട്ടോ story ഇല്ല.</div>`;
   $("adminWishes").innerHTML = postList(allWishes, "thee_wishes");
 };
@@ -1754,7 +1789,7 @@ window.banUser = async id => {
   if(!confirm((u?.name || "User") + " നെ Ban ചെയ്യണോ?")) return;
   try{
     await setDoc(doc(db, "banned", id),
-      {name:u?.name || "User", by:me.email || me.name, at:serverTimestamp()});
+      {name:u?.name || "User", by:ADMIN_EMAIL, at:serverTimestamp()});
     alert("🚫 Ban ചെയ്തു");
   }catch(e){
     alert("Ban നടന്നില്ല. നിങ്ങളുടെ Google email HTML-ലും Firestore rules-ലും ഇട്ട് Publish ചെയ്തോ എന്ന് നോക്കൂ.");
@@ -2049,7 +2084,7 @@ window.askAi = async (queuedQ) => {
     const box0 = $("aiMsgs");
     const qw = document.createElement("div");
     qw.className = "aimsg ai"; qw.dataset.queue = "1";
-    qw.innerHTML = "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." +
+    qw.innerHTML = (/ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(q) || aiMode === "image" ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..") +
       '<div style="height:12px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:10px 0">' +
       '<i style="display:block;height:100%;width:5%;background:linear-gradient(90deg,#ff512f,#dd2476);border-radius:99px"></i></div>' +
       "<div>⏳ ഊഴം കാത്തിരിക്കുന്നു..</div>";
@@ -2146,6 +2181,7 @@ onAuthStateChanged(auth, u => {
   }
 });
 setTimeout(() => { if(!enteredUid){ const sv = savedGuest(); if(sv) enter(sv); } }, 2500);
+}
 </script>
 </body>
 </html>
