@@ -1784,9 +1784,9 @@ function renderAi(){
     return;
   }
   box.innerHTML = aiHistory.map((m, i) => {
-    let body = aiFormat(m.content);
+    let body = aiFormat(m.display || m.content);
     const img = m.content.match(/^\[img\](\S+)$/);
-    if(img) body = '🎨 നിങ്ങളുടെ ചിത്രം തയ്യാറാകുന്നു...<img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" loading="lazy">';
+    if(img) body = '<span class="aiMaking">👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു..</span><img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" onload="this.previousElementSibling.remove()" onerror="this.previousElementSibling.textContent=\'😔 ചിത്രം വന്നില്ല, വീണ്ടും ശ്രമിക്കൂ\'">';
     const acts = m.role === "assistant"
       ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
         '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
@@ -2044,14 +2044,17 @@ window.askAi = async () => {
   const input = $("aiInput"); if(!input) return;
   const q = input.value.trim(); if(!q) return;
   input.value = "";
-  aiHistory.push({role:"user", content:q}); aiSave(); renderAi();
+  const isImgQ = /ചിത്രം ഉണ്ടാക്ക|image ഉണ്ടാക്ക|draw /i.test(q) || aiMode === "image";
+  const isWishQ = /ആശംസ/.test(q);
+  const label = isImgQ ? "🎨 ചിത്രം ഉണ്ടാക്കൂ" : isWishQ ? "🎄 ആശംസ" : "";
+  aiHistory.push(label ? {role:"user", content:q, display:label} : {role:"user", content:q}); aiSave(); renderAi();
   const local = aiLocal(q);
   if(local){ aiHistory.push({role:"assistant", content:local}); aiSave(); renderAi(); return; }
   aiLastAt = Date.now();
   aiBusy = true;
   const box = $("aiMsgs");
   const wait = document.createElement("div");
-  wait.className = "aimsg ai"; wait.id = "aiWait"; wait.textContent = "🤖 ആലോചിക്കുന്നു...";
+  wait.className = "aimsg ai"; wait.id = "aiWait"; wait.textContent = isWishQ ? "👨🏻‍💻 ആശംസ എഴുതുന്നു.." : isImgQ ? "👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു.." : "👨🏻‍💻 ഉത്തരം തയ്യാറാക്കുന്നു..";
   if(box){ box.appendChild(wait); box.scrollTop = box.scrollHeight; }
   let ans;
   try{ ans = await aiFetch(q); }
