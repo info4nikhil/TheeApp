@@ -609,7 +609,7 @@ function renderOnline(online){
   box.innerHTML = `<div class="onlinehead">🟢 ഓൺലൈനിൽ ${online.length} പേർ</div>` +
     (others.length
       ? `<div class="onlinerow">` + others.map(u =>
-          `<button class="onlineperson" onclick="openOnlineProfile('${u.uid}')"><span class="ring">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(u.icon || "🔥")}<span class="dot"></span></span>${esc((u.name || "Guest").split(" ")[0])}</button>`).join("") + `</div>`
+          `<button class="onlineperson" onclick="openOnlineProfile('${u.uid}')"><span class="ring">${u.photo ? `<img loading="lazy" decoding="async" src="${esc(u.photo)}" alt="">` : esc(u.icon || "🔥")}<span class="dot"></span></span>${esc((u.name || "Guest").split(" ")[0])}</button>`).join("") + `</div>`
       : `<div class="empty">ഇപ്പോൾ മറ്റാരും ഓൺലൈനിൽ ഇല്ല.</div>`);
   const fc = $("fireCount2"); if(fc) fc.textContent = online.length;
 }
@@ -785,7 +785,7 @@ function renderStories(){
   const row = $("storyRow"); if(!row) return;
   row.innerHTML =
     `<button class="storycircle" onclick="toggleStoryComposer()"><span class="ring">${esc((typeof me !== "undefined" && me && me.icon) || "🔥")}<span class="plus">+</span></span>Your Story</button>` +
-    people.map(st => `<button class="storycircle" onclick="openStory('${st.id}')"><span class="ring">${st.photo ? `<img src="${esc(st.photo)}" alt="">` : esc(st.icon || "⭕")}</span>${esc((st.name || "Guest").split(" ")[0])}</button>`).join("");
+    people.map(st => `<button class="storycircle" onclick="openStory('${st.id}')"><span class="ring">${st.photo ? `<img loading="lazy" decoding="async" src="${esc(st.photo)}" alt="">` : esc(st.icon || "⭕")}</span>${esc((st.name || "Guest").split(" ")[0])}</button>`).join("");
   const fc = $("fireCount"); if(fc) fc.textContent = list.length;
   renderCounts();
 }
@@ -863,7 +863,7 @@ window.checkInStreak = () => {
 
 function listenAll(){
   if(!listening.messages){
-    listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt"), limitToLast(50)), s => {
+    listening.messages = onSnapshot(query(collection(db, "messages"), orderBy("createdAt"), limitToLast(30)), s => {
       const docs = s.docs.map(d => ({id:d.id, ...d.data()}));
       if(!firstMsgLoad && currentPage !== "chats" && docs.length > lastMsgTotal){
         unread += docs.slice(lastMsgTotal).filter(m => m.uid !== me.uid).length;
@@ -877,7 +877,7 @@ function listenAll(){
     }, () => chatErr("മെസേജുകൾ ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് / Firestore rules നോക്കൂ."));
   }
   if(!listening.stories){
-    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt"), limitToLast(50)), s => {
+    listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt"), limitToLast(30)), s => {
       allStories = s.docs.map(d => ({id:d.id, ...d.data()})); renderStories();
     }, () => {});
   }
@@ -887,7 +887,7 @@ function listenAll(){
     }, () => {});
   }
   if(!listening.reactions){
-    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt"), limitToLast(200)), s => {
+    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt"), limitToLast(100)), s => {
       allReactions = s.docs.map(d => ({id:d.id, ...d.data()}));
       window.renderMessages(); renderStories(); renderWishes();
     }, () => {});
@@ -1169,7 +1169,7 @@ function stopRing(){
 }
 function showCallUI(other, status, incoming, callType){
   $("callAvatar").innerHTML = other && other.photo
-    ? `<img src="${esc(other.photo)}" alt="">` : esc((other && other.icon) || "🔥");
+    ? `<img loading="lazy" decoding="async" src="${esc(other.photo)}" alt="">` : esc((other && other.icon) || "🔥");
   $("callName").textContent = (other && other.name) || "TheeApp user";
   $("callStatus").textContent = status;
   $("callTimer").textContent = "";
@@ -1730,7 +1730,7 @@ window.renderAdmin = () => {
   const pend = allStories.filter(x => x.status === "pending");
   $("adminPendingStories").innerHTML = pend.length ? pend.slice().reverse().map(m => `
       <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
-      ${m.photo ? `<br><img src="${esc(m.photo)}" alt="" style="width:120px;border-radius:12px;margin-top:6px">` : ""}
+      ${m.photo ? `<br><img loading="lazy" decoding="async" src="${esc(m.photo)}" alt="" style="width:120px;border-radius:12px;margin-top:6px">` : ""}
       <br><small>${esc(timeAgo(m.createdAt))}</small></span>
       <span><button onclick="approveStory('${m.id}')">✅ അംഗീകരിക്കൂ</button>
       <button onclick="deletePost('thee_stories','${m.id}')">❌ വേണ്ട</button></span></div>`).join("")
@@ -1780,7 +1780,7 @@ function renderAi(){
     if(m.display === "") return "";
     let body = aiFormat(m.display || m.content);
     const img = m.content.match(/^\[img\](\S+)$/);
-    if(img) body = '<span class="aiMaking">👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു..</span><img src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" onload="this.previousElementSibling.remove()" onerror="this.previousElementSibling.textContent=\'😔 ചിത്രം വന്നില്ല, വീണ്ടും ശ്രമിക്കൂ\'">';
+    if(img) body = '<span class="aiMaking">👨🏻‍💻 ചിത്രം നിർമ്മിക്കുന്നു..</span><img loading="lazy" decoding="async" src="' + esc(img[1]) + '" alt="TheeApp AI ചിത്രം" onload="this.previousElementSibling.remove()" onerror="this.previousElementSibling.textContent=\'😔 ചിത്രം വന്നില്ല, വീണ്ടും ശ്രമിക്കൂ\'">';
     const acts = m.role === "assistant"
       ? '<div class="aiactions"><button onclick="speakAi(' + i + ')">🔊 കേൾക്കൂ</button>' +
         '<button onclick="copyAiMsg(' + i + ')">📋 Copy</button>' +
