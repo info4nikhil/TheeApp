@@ -2058,10 +2058,10 @@ async function aiFetch(q, mode){
 window.askAiChip = (q, label) => {
   if(label){
     aiMode = "image";
-    enqueueAiJob({q, mode: "image", display: label, hidden: true});
+    enqueueAiJob({q, mode: "image", display: "", hidden: true});
   }else{
     aiMode = "chat";
-    const i = $("aiInput"); if(i){ i.value = q; window.askAi(); }
+    enqueueAiJob({q, mode: "chat", display: "", hidden: true});
   }
 };
 window.askAi = (queuedQ, opts) => {
