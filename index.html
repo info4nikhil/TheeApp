@@ -620,22 +620,30 @@ function renderOnline(online){
           `<button class="onlineperson" onclick="openOnlineProfile('${u.uid}')"><span class="ring">${u.photo ? `<img loading="lazy" decoding="async" src="${esc(u.photo)}" alt="">` : esc(u.icon || "🔥")}<span class="dot"></span></span>${esc((u.name || "Guest").split(" ")[0])}</button>`).join("") + `</div>`;
   const fc = $("fireCount2"); if(fc) fc.textContent = online.length;
 }
-let priyaTimerInt=null, priyaSec=0;
-window.priyaStart=()=>{const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0;
+let priyaTimerInt=null, priyaSec=0, priyaActive=false, priyaBusy=false, priyaRec=null;
+window.priyaStart=()=>{const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0; priyaActive=true;
   const st=$("priyaStatus"); if(st)st.textContent="Calling...";
   if(priyaTimerInt)clearInterval(priyaTimerInt);
   priyaTimerInt=setInterval(()=>{priyaSec++;const t=$("priyaTimer");if(t)t.textContent=String(Math.floor(priyaSec/60)).padStart(2,"0")+":"+String(priyaSec%60).padStart(2,"0");},1000);
-  setTimeout(()=>{if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു"; priyaSpeak("ഹലോ, ഞാൻ പ്രിയ. എന്താണ് വേണ്ടത്?");},1200);};
-window.priyaEnd=()=>{const m=$("priyaCall"); if(m)m.style.display="none"; if(priyaTimerInt)clearInterval(priyaTimerInt); try{speechSynthesis.cancel();}catch(e){}};
-function priyaSpeak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*#_`>]/gu,""));u.lang="ml-IN";u.pitch=1.3;const vs=speechSynthesis.getVoices().filter(v=>/female|woman|lekha|priya|zira/i.test(v.name));const ml=vs.find(v=>/ml/i.test(v.lang));if(ml)u.voice=ml;else if(vs.length)u.voice=vs[0];speechSynthesis.speak(u);}catch(e){}}
-window.priyaTalk=()=>{const st=$("priyaStatus");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  setTimeout(()=>{if(!priyaActive)return; if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു"; priyaSpeak("ഹലോ, ഞാൻ പ്രിയ. എന്താണ് വേണ്ടത്?",()=>priyaListen());},1200);};
+window.priyaEnd=()=>{priyaActive=false; const m=$("priyaCall"); if(m)m.style.display="none"; if(priyaTimerInt)clearInterval(priyaTimerInt); try{speechSynthesis.cancel();}catch(e){} try{if(priyaRec)priyaRec.stop();}catch(e){}};
+function priyaSpeak(text,done){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*#_`>]/gu,""));u.lang="ml-IN";u.pitch=1.15;u.rate=0.95;
+  const vs=speechSynthesis.getVoices();const mlFemale=vs.find(v=>/ml/i.test(v.lang)&&/female|woman|lekha|priya/i.test(v.name));
+  const ml=vs.find(v=>/ml/i.test(v.lang));const female=vs.find(v=>/female|woman|lekha|priya|zira/i.test(v.name));
+  if(mlFemale)u.voice=mlFemale;else if(ml)u.voice=ml;else if(female)u.voice=female;
+  u.onend=()=>{if(done)done();};u.onerror=()=>{if(done)done();};speechSynthesis.speak(u);}catch(e){if(done)done();}}
+function priyaListen(){if(!priyaActive||priyaBusy)return;const st=$("priyaStatus");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){if(st)st.textContent="ഈ ഫോണിൽ ശബ്ദം കേൾക്കാൻ പറ്റില്ല";return;}
-  const r=new SR();r.lang="ml-IN";if(st)st.textContent="കേൾക്കുന്നു...";
-  r.onresult=async e=>{const q=e.results[0][0].transcript;if(st)st.textContent="നിങ്ങൾ: "+q+" — മറുപടി തയ്യാറാക്കുന്നു...";
+  try{const r=new SR();priyaRec=r;r.lang="ml-IN";r.interimResults=false;if(st)st.textContent="കേൾക്കുന്നു... സംസാരിക്കൂ";
+  r.onresult=async e=>{const q=e.results[0][0].transcript;priyaBusy=true;if(st)st.textContent="നിങ്ങൾ: "+q+" — മറുപടി തയ്യാറാക്കുന്നു...";
     try{const res=await fetch("https://api.kilo.ai/api/gateway/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"upstage/solar-mini-4-5-free",messages:[{role:"system",content:"You are Priya AI, a friendly Malayalam girl assistant in TheeApp. Reply in correct simple Malayalam script, short, like speaking on a call. No emojis."},{role:"user",content:q}]})});
     const j=await res.json();const ans=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"ക്ഷമിക്കൂ, മറുപടി കിട്ടിയില്ല.";
-    if(st)st.textContent=ans;priyaSpeak(ans);}catch(err){if(st)st.textContent="AI തിരക്കിലാണ്, വീണ്ടും ശ്രമിക്കൂ";}};
-  r.onerror=()=>{if(st)st.textContent="ശബ്ദം കേട്ടില്ല, വീണ്ടും ശ്രമിക്കൂ";};r.start();};
+    if(st)st.textContent=ans;priyaBusy=false;priyaSpeak(ans,()=>priyaListen());}
+    catch(err){priyaBusy=false;if(st)st.textContent="AI തിരക്കിലാണ്, വീണ്ടും പറയൂ";setTimeout(priyaListen,800);}};
+  r.onerror=e=>{if(priyaActive&&!priyaBusy&&e.error!=="not-allowed")setTimeout(priyaListen,700);};
+  r.onend=()=>{if(priyaActive&&!priyaBusy&&!speechSynthesis.speaking)setTimeout(priyaListen,500);};
+  r.start();}catch(e){if(priyaActive)setTimeout(priyaListen,1000);}}
+window.priyaTalk=()=>priyaListen();
 window.openOnlineProfile = async uid => {
   profileTarget = {uid:uid, name:"Guest", icon:"🔥", photo:"", bio:"", mood:""};
   try{
