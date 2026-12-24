@@ -231,16 +231,13 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
 @keyframes mayaSway{0%,100%{transform:scale(1.02) translateX(0) rotate(0deg)}50%{transform:scale(1.05) translateX(-6px) rotate(-.4deg)}}
 #mayaCall img.talking{animation:mayaTalkSoft 1.2s ease-in-out infinite alternate}
 @keyframes mayaTalkSoft{from{transform:scale(1.03) translateY(0)}to{transform:scale(1.045) translateY(-4px)}}
-.mayaButterfly{position:fixed;font-size:40px;animation:mayaFly 12s linear infinite;pointer-events:none;z-index:10000;text-shadow:0 2px 8px #000}
+.mayaButterfly{position:absolute;font-size:34px;animation:mayaFly 14s linear infinite;pointer-events:none;z-index:5}
 @keyframes mayaFly{0%{left:-10%;top:65%}25%{left:30%;top:45%}50%{left:60%;top:60%}75%{left:85%;top:35%}100%{left:110%;top:50%}}
 .mayaNameRow{display:flex;align-items:center;justify-content:center;gap:18px}
 .mayaNameRow button{width:64px;height:64px;border-radius:50%;padding:0;font-size:24px}
 </style>
 <script>try{if(localStorage.getItem("thee_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>
 <style>@keyframes aiqmove{0%{margin-left:-35%}100%{margin-left:100%}}</style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#dd2476">
-<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="box">
@@ -668,13 +665,12 @@ function priyaListen(){if(!priyaActive||priyaRunning)return;const st=$("priyaSta
 window.priyaTalk=()=>priyaListen();
 
 let mayaTimerInt=null,mayaSec=0,mayaActive=false,mayaBusy=false,mayaRec=null,mayaRunning=false,mayaHistory=[],mayaStream=null;
-window.mayaStart=async()=>{const m=$("mayaCall");if(m)m.style.display="block";mayaMuted=false;
- setTimeout(()=>{if(mayaActive)mayaSpeak("ഹലോ... ഞാൻ മായ. പറയൂ, ഞാൻ കേൾക്കുന്നുണ്ട്.",()=>mayaListen());},600);
+window.mayaStart=async()=>{const m=$("mayaCall");if(m)m.style.display="block";
  try{mayaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});const v=$("mayaSelf");if(v)v.srcObject=mayaStream;}catch(e){}mayaSec=0;mayaActive=true;mayaHistory=[];
  const st=$("mayaStatus");if(st)st.textContent="Calling...";
  if(mayaTimerInt)clearInterval(mayaTimerInt);
  mayaTimerInt=setInterval(()=>{mayaSec++;const t=$("mayaTimer");if(t)t.textContent=String(Math.floor(mayaSec/60)).padStart(2,"0")+":"+String(mayaSec%60).padStart(2,"0");},1000);
- if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു";};
+ setTimeout(()=>{if(!mayaActive)return;if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു";mayaSpeak("ഹലോ... ഞാൻ മായ. പറയൂ, ഞാൻ കേൾക്കുന്നുണ്ട്.",()=>mayaListen());},1200);};
 let mayaMuted=false;window.mayaMute=(b)=>{mayaMuted=!mayaMuted;if(mayaMuted){try{speechSynthesis.cancel();}catch(e){}b.textContent='🔊';}else{b.textContent='🔇';}};
 window.mayaEnd=()=>{mayaActive=false;try{if(mayaStream)mayaStream.getTracks().forEach(t=>t.stop());mayaStream=null;}catch(e){}const m=$("mayaCall");if(m)m.style.display="none";if(mayaTimerInt)clearInterval(mayaTimerInt);try{speechSynthesis.cancel();}catch(e){}try{if(mayaRec)mayaRec.stop();}catch(e){}};
 function mayaSpeak(text,done){const img=$("mayaImg");if(mayaMuted){if(done)done();return;}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*#_`>]/gu,""));u.lang="ml-IN";u.pitch=1.1;u.rate=0.9;
@@ -2320,6 +2316,5 @@ onAuthStateChanged(auth, u => {
 setTimeout(() => { if(!enteredUid){ const sv = savedGuest(); if(sv) enter(sv); } }, 2500);
 }
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body>
 </html>
