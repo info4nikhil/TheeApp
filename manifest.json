@@ -1,6 +1,6 @@
 {
   "background_color": "#ffffff",
-  "dir": "ltr",
+  "dir": "auto",
   "display": "standalone",
   "name": "theeapp.vercel",
   "orientation": "any",
@@ -8,5 +8,14 @@
   "short_name": "theeapp.vercel",
   "start_url": "/",
   "theme_color": "#ffffff",
-  "id": "com.theeapp"
+  "lang": "ml",
+  "categories": [
+    "dating",
+    "developer tools",
+    "entertainment",
+    "lifestyle",
+    "multimedia design",
+    "social",
+    "video"
+  ]
 }
