@@ -1,21 +1,20 @@
 {
-  "background_color": "#ffffff",
-  "dir": "auto",
+  "name": "TheeApp",
+  "short_name": "TheeApp",
+  "start_url": ".",
   "display": "standalone",
-  "name": "theeapp.vercel",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "theeapp.vercel",
-  "start_url": "/",
-  "theme_color": "#ffffff",
-  "lang": "ml",
-  "categories": [
-    "dating",
-    "developer tools",
-    "entertainment",
-    "lifestyle",
-    "multimedia design",
-    "social",
-    "video"
+  "background_color": "#1a0b2e",
+  "theme_color": "#dd2476",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
