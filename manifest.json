@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "theeapp.vercel",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "theeapp.vercel",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "com.theeapp"
+}
