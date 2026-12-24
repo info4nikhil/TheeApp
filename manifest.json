@@ -18,4 +18,5 @@
     }
   ],
   "id": "com.theeapp"
-}
+},
+"screenshots": [ { "src": "screenshot1.png", "sizes": "540x1110", "type": "image/png", "form_factor": "narrow", "label": "Application Screenshot" }, { "src": "screenshot2.png", "sizes": "540x1110", "type": "image/png", "form_factor": "narrow", "label": "Application Screenshot" } ]
