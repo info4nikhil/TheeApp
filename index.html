@@ -652,11 +652,11 @@ function renderOnline(online){
   const fc = $("fireCount2"); if(fc) fc.textContent = online.length;
 }
 let priyaTimerInt=null, priyaSec=0, priyaActive=false, priyaBusy=false, priyaRec=null, priyaRunning=false;
-window.priyaStart=()=>{try{const w=document.querySelector("sarvam-widget");if(w){const b=w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();return;}w.click();return;}}catch(e){}const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0; priyaActive=true;
+window.priyaStart=()=>{const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0; priyaActive=true;
   const st=$("priyaStatus"); if(st)st.textContent="Calling...";
   if(priyaTimerInt)clearInterval(priyaTimerInt);
   priyaTimerInt=setInterval(()=>{priyaSec++;const t=$("priyaTimer");if(t)t.textContent=String(Math.floor(priyaSec/60)).padStart(2,"0")+":"+String(priyaSec%60).padStart(2,"0");},1000);
-  setTimeout(()=>{if(!priyaActive)return; if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു"; priyaSpeak("ഹലോ... ഞാൻ പ്രിയ. പറയൂ, ഞാൻ കേൾക്കുന്നുണ്ട്.",()=>priyaListen());},1200);};
+  setTimeout(()=>{if(!priyaActive)return; if(st)st.textContent="Begin call അമർത്തൂ 🎙️"; priyaSpeak("ഹലോ... ഞാൻ പ്രിയ. പറയൂ, ഞാൻ കേൾക്കുന്നുണ്ട്.",()=>priyaListen());},1200);};
 window.priyaEnd=()=>{priyaActive=false; const m=$("priyaCall"); if(m)m.style.display="none"; if(priyaTimerInt)clearInterval(priyaTimerInt); try{speechSynthesis.cancel();}catch(e){} try{if(priyaRec)priyaRec.stop();}catch(e){}};
 function priyaSpeak(text,done){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*#_`>]/gu,""));u.lang="ml-IN";u.pitch=1.05;u.rate=0.88;
   const vs=speechSynthesis.getVoices();const mlFemale=vs.find(v=>/ml/i.test(v.lang)&&/female|woman|lekha|priya/i.test(v.name));
