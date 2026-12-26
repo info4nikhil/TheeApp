@@ -678,7 +678,7 @@ function priyaListen(){if(!priyaActive||priyaRunning)return;const st=$("priyaSta
 window.priyaTalk=()=>priyaListen();
 
 let mayaTimerInt=null,mayaSec=0,mayaActive=false,mayaBusy=false,mayaRec=null,mayaRunning=false,mayaHistory=[],mayaStream=null;
-window.mayaStart=async()=>{const m=$("mayaCall");if(m)m.style.display="block";mayaMuted=false;
+window.mayaStart=async()=>{const m=$("mayaCall");if(m)m.style.display="block";mayaMuted=false;mayaActive=true;
  setTimeout(()=>{if(mayaActive)mayaSpeak("ഹലോ... ഞാൻ മായ. പറയൂ, ഞാൻ കേൾക്കുന്നുണ്ട്.",()=>mayaListen());},600);
  try{mayaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});const v=$("mayaSelf");if(v)v.srcObject=mayaStream;}catch(e){}mayaSec=0;mayaActive=true;mayaHistory=[];
  const st=$("mayaStatus");if(st)st.textContent="Calling...";
