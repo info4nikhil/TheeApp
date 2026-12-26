@@ -305,6 +305,16 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <div class="homeicons"><span>🔔</span><span class="firecount">🔥 <span id="fireCount2">0</span></span></div>
     </div>
     <div id="onlineBox"></div>
+    <div style="margin:10px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#ff0000,#b30000);color:#fff">
+      <div style="font-size:20px;font-weight:800">▶️ BN Family Live</div>
+      <div style="opacity:.92;margin:4px 0 10px">ഞങ്ങളുടെ YouTube channel കാണൂ, Subscribe ചെയ്യൂ ❤️</div>
+      <a href="https://youtube.com/@bnfamilylive?sub_confirmation=1" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#e60000;font-weight:800;padding:10px 22px;border-radius:999px;text-decoration:none">Subscribe 🔔</a>
+    </div>
+    <div style="margin:10px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#ff8c00,#dd2476);color:#fff">
+      <div style="font-size:20px;font-weight:800">🔥 TheeApp കൂടുതൽ പേരിൽ എത്തിക്കൂ</div>
+      <div style="opacity:.95;margin:4px 0 10px">കൂട്ടുകാർക്ക് share ചെയ്ത് TheeApp വളർത്താൻ സഹായിക്കൂ ❤️</div>
+      <button onclick="shareTheeApp()" style="background:#fff;color:#dd2476;font-weight:800;border:0;padding:10px 22px;border-radius:999px">Share 📤</button>
+    </div>
     <div id="dmInbox"></div>
   </div>
 
@@ -676,6 +686,7 @@ window.mayaStart=async()=>{const m=$("mayaCall");if(m)m.style.display="block";ma
  mayaTimerInt=setInterval(()=>{mayaSec++;const t=$("mayaTimer");if(t)t.textContent=String(Math.floor(mayaSec/60)).padStart(2,"0")+":"+String(mayaSec%60).padStart(2,"0");},1000);
  if(st)st.textContent="സംസാരിക്കൂ, ഞാൻ കേൾക്കുന്നു";};
 let mayaMuted=false;window.mayaMute=(b)=>{mayaMuted=!mayaMuted;if(mayaMuted){try{speechSynthesis.cancel();}catch(e){}b.textContent='🔊';}else{b.textContent='🔇';}};
+window.shareTheeApp=async()=>{const t='🔥 TheeApp എത്തി! ചാറ്റും കോളും AI-യും എല്ലാം ഒരിടത്ത്, 100% ഫ്രീ ❤️ https://theeapp.vercel.app';try{if(navigator.share){await navigator.share({title:'TheeApp',text:t,url:'https://theeapp.vercel.app'});}else{await navigator.clipboard.writeText(t);alert('Link copy ചെയ്തു! കൂട്ടുകാർക്ക് അയക്കൂ ❤️');}}catch(e){}};
 window.mayaEnd=()=>{mayaActive=false;try{if(mayaStream)mayaStream.getTracks().forEach(t=>t.stop());mayaStream=null;}catch(e){}const m=$("mayaCall");if(m)m.style.display="none";if(mayaTimerInt)clearInterval(mayaTimerInt);try{speechSynthesis.cancel();}catch(e){}try{if(mayaRec)mayaRec.stop();}catch(e){}};
 function mayaSpeak(text,done){const img=$("mayaImg");if(mayaMuted){if(done)done();return;}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF*#_`>]/gu,""));u.lang="ml-IN";u.pitch=1.1;u.rate=0.9;
  const vs=speechSynthesis.getVoices();const v=vs.find(v=>/ml/i.test(v.lang)&&/female|woman|lekha|priya/i.test(v.name))||vs.find(v=>/ml/i.test(v.lang))||vs.find(v=>/female|woman|lekha|priya|zira/i.test(v.name));
