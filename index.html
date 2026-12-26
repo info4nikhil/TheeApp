@@ -361,8 +361,8 @@ button{transition:transform .15s}button:active{transform:scale(.97)}
       <small style="opacity:.85">⚡ Ultra AI 2K27 🔥</small></div>
     </div>
     <div class="chips">
-      <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: realistic photo of a beautiful traditional Kerala young woman aged 20 to 26, wearing elegant Kerala kasavu saree, jasmine flowers in long black hair, natural makeup, smiling, standing near a traditional Kerala home with banana leaves and coconut trees, soft daylight, ultra realistic, detailed skin, DSLR photo, high quality','🎨 ചിത്രം ഉണ്ടാക്കൂ')">🎨 ചിത്രം ഉണ്ടാക്കൂ</button>
-      <button onclick="askAiChip('ഒരു ക്രിസ്മസ് ആശംസ എഴുതി തരൂ')">🎄 ആശംസ</button>
+      <button onclick="askAiChip('ചിത്രം ഉണ്ടാക്കൂ: dream girl, realistic photo of a beautiful traditional Kerala young woman, dreamy romantic look aged 20 to 26, wearing elegant Kerala kasavu saree, jasmine flowers in long black hair, natural makeup, smiling, standing near a traditional Kerala home with banana leaves and coconut trees, soft daylight, ultra realistic, detailed skin, DSLR photo, high quality','🎨 അവളെ കണ്ടോ?💃🏼')">🎨 അവളെ കണ്ടോ?💃🏼</button>
+      <button onclick="askAiChip('ഒരു പുതുവത്സര ആശംസ എഴുതി തരൂ, ഓരോ തവണയും വ്യത്യസ്തമായ പുതിയ ആശംസ')">🎄 ആശംസ</button>
       <button onclick="setAiMode('image',this)">🎨 ചിത്രം</button>
     </div>
     <div id="aiMsgs"></div>
@@ -1983,8 +1983,7 @@ function aiLocal(q, mode){
     { const n = new Date(); let x = new Date(n.getFullYear(), 11, 25);
       if(x < n) x = new Date(n.getFullYear() + 1, 11, 25);
       return "ക്രിസ്മസിന് ഇനി " + Math.ceil((x - n) / 864e5) + " ദിവസം കൂടി 🎄🎅"; }
-  if(low.includes("ആശംസ") || low.includes("wish എഴുത"))
-    return "🎄✨ ക്രിസ്മസ് ആശംസകൾ! ✨🎄\nസ്നേഹവും സന്തോഷവും സമാധാനവും നിറഞ്ഞ ഒരു ക്രിസ്മസ് ആശംസിക്കുന്നു. തീ പോലെ സന്തോഷം പടരട്ടെ! 🔥❤️";
+  if(low.includes("ആശംസ") || low.includes("wish എഴുത")){const w=["🎆✨ പുതുവത്സര ആശംസകൾ! ✨🎆\nസന്തോഷവും സമാധാനവും വിജയവും നിറഞ്ഞ ഒരു വർഷമാകട്ടെ! 🔥❤️","🌟 പുതുവർഷം പുതിയ പ്രതീക്ഷകളോടെ!\nഎല്ലാ സ്വപ്നങ്ങളും സഫലമാകട്ടെ, ആശംസകൾ! 🎉","🎇 ഹാപ്പി ന്യൂ ഇയർ!\nആരോഗ്യവും സ്നേഹവും സമൃദ്ധിയും നിറയട്ടെ! ❤️✨","🥳 പുതുവത്സരാശംസകൾ!\nതീ പോലെ സന്തോഷം പടരട്ടെ, ഓരോ ദിവസവും ആഘോഷമാകട്ടെ! 🔥🎆"];return w[Math.floor(Math.random()*w.length)];}
   if(low.includes("തമാശ") || low.includes("joke"))
     return "😂 ടീച്ചർ: “വീട്ടിൽ തീ പിടിച്ചാൽ ആദ്യം എന്ത് ചെയ്യും?”\nകുട്ടി: “TheeApp തുറന്ന് എല്ലാവരോടും ചാറ്റ് ചെയ്യും, തീ പോലെ വാർത്ത പടരും!” 🔥";
   if(low.includes("password") && (low.includes("ഉണ്ടാക്ക") || low.includes("make") || low.includes("generate"))){
