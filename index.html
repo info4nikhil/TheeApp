@@ -652,7 +652,7 @@ function renderOnline(online){
   const fc = $("fireCount2"); if(fc) fc.textContent = online.length;
 }
 let priyaTimerInt=null, priyaSec=0, priyaActive=false, priyaBusy=false, priyaRec=null, priyaRunning=false;
-window.priyaStart=()=>{const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0; priyaActive=true;
+window.priyaStart=()=>{try{const w=document.querySelector("sarvam-widget");if(w){const b=w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();return;}w.click();return;}}catch(e){}const m=$("priyaCall"); if(m)m.style.display="flex"; priyaSec=0; priyaActive=true;
   const st=$("priyaStatus"); if(st)st.textContent="Calling...";
   if(priyaTimerInt)clearInterval(priyaTimerInt);
   priyaTimerInt=setInterval(()=>{priyaSec++;const t=$("priyaTimer");if(t)t.textContent=String(Math.floor(priyaSec/60)).padStart(2,"0")+":"+String(priyaSec%60).padStart(2,"0");},1000);
