@@ -473,7 +473,9 @@ window.askAi = window.setAiPersona = window.exportAiChat = window.regenAi = () =
 };
 let aiPersona = localStorage.getItem("thee_ai_persona") || "friend";
 window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
-window.copyRules = window.renderAdmin = window.approveStory = window.toggleVerify=async(id)=>{try{const r=doc(db,"verified",id);const snap=await getDoc(r);if(snap.exists())await deleteDoc(r);else await setDoc(r,{verified:true,at:Date.now()});alert("✔️ Tick മാറ്റി");}catch(e){alert("Rules-ൽ verified അനുവദിക്കണം");}};
+window.copyRules = window.renderAdmin = window.approveStory = window.verifiedSet=new Set();try{onSnapshot(collection(db,"verified"),snap=>{window.verifiedSet=new Set(snap.docs.map(d=>d.id));});}catch(e){}
+window.tickMark=(uid)=>window.verifiedSet&&window.verifiedSet.has(uid)?' <span style="color:#1d9bf0">✔️</span>':"";
+window.toggleVerify=async(id)=>{try{const r=doc(db,"verified",id);const snap=await getDoc(r);if(snap.exists())await deleteDoc(r);else await setDoc(r,{verified:true,at:Date.now()});alert("✔️ Tick മാറ്റി");}catch(e){alert("Rules-ൽ verified അനുവദിക്കണം");}};
 window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
@@ -1815,7 +1817,7 @@ window.renderAdmin = () => {
     || `<div class="empty">Ban ചെയ്തവർ ഇല്ല.</div>`;
   const postList = (list, col) => list
     .filter(m => match(m.name, m.text)).slice(-50).reverse().map(m => `
-      <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
+      <div class="adminitem"><span><b>${esc(m.name || "Guest")}${window.tickMark?window.tickMark(m.uid):""}:</b> ${esc(m.text || "")}
       <br><small>${esc(timeAgo(m.createdAt))}</small></span>
       <button onclick="deletePost('${col}','${m.id}')">🗑</button></div>`).join("")
     || `<div class="empty">ഇല്ല.</div>`;
@@ -1823,7 +1825,7 @@ window.renderAdmin = () => {
   $("adminStories").innerHTML = postList(allStories.filter(x => x.status !== "pending"), "thee_stories");
   const pend = allStories.filter(x => x.status === "pending");
   $("adminPendingStories").innerHTML = pend.length ? pend.slice().reverse().map(m => `
-      <div class="adminitem"><span><b>${esc(m.name || "Guest")}:</b> ${esc(m.text || "")}
+      <div class="adminitem"><span><b>${esc(m.name || "Guest")}${window.tickMark?window.tickMark(m.uid):""}:</b> ${esc(m.text || "")}
       ${m.photo ? `<br><img loading="lazy" decoding="async" src="${esc(m.photo)}" alt="" style="width:120px;border-radius:12px;margin-top:6px">` : ""}
       <br><small>${esc(timeAgo(m.createdAt))}</small></span>
       <span><button onclick="approveStory('${m.id}')">✅ അംഗീകരിക്കൂ</button>
