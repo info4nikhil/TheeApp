@@ -475,7 +475,7 @@ let aiPersona = localStorage.getItem("thee_ai_persona") || "friend";
 window.askAiChip = window.clearAi = window.setAiMode = window.aiVoice = window.copyAiChat = window.speakAi = window.copyAiMsg =
 window.copyRules = window.renderAdmin = window.approveStory = window.verifiedSet=new Set();try{onSnapshot(collection(db,"verified"),snap=>{window.verifiedSet=new Set(snap.docs.map(d=>d.id));});}catch(e){}
 window.tickMark=(uid)=>window.verifiedSet&&window.verifiedSet.has(uid)?' <span style="color:#1d9bf0">✔️</span>':"";
-window.toggleVerify=async(id)=>{try{const r=doc(db,"verified",id);const snap=await getDoc(r);if(snap.exists())await deleteDoc(r);else await setDoc(r,{verified:true,at:Date.now()});alert("✔️ Tick മാറ്റി");}catch(e){alert("Rules-ൽ verified അനുവദിക്കണം");}};
+window.toggleVerify=async(id)=>{try{const r=doc(db,"verified",id);const snap=await getDoc(r);if(snap.exists())await deleteDoc(r);else await setDoc(r,{verified:true,at:Date.now()});alert("✔️ Tick മാറ്റി");}catch(e){alert("Tick error: "+(e.code||e.message)+"\nEmail: "+(auth.currentUser&&auth.currentUser.email));}};
 window.banUser = window.unbanUser = window.startVoiceCall = window.startVideoCall = window.callDMTarget = window.videoCallDMTarget = window.toggleCamera = window.switchCamera = window.shareScreen = window.pipCall = window.acceptCall = window.endCall = window.toggleMute =
 function(){ var e=document.getElementById("err"); if(e) e.textContent="ഒന്ന് കാത്തിരിക്കൂ, ആപ്പ് ലോഡ് ആകുന്നു..."; };
 </script>
