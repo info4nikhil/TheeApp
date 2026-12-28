@@ -980,7 +980,7 @@ function listenAll(){
     }, () => {});
   }
   if(!listening.reactions){
-    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt"), limitToLast(50)), s => {
+    listening.reactions = onSnapshot(query(collection(db, "reactions"), orderBy("createdAt"), limitToLast(30)), s => {
       allReactions = s.docs.map(d => ({id:d.id, ...d.data()}));
       window.renderMessages(); renderStories(); renderWishes();
     }, () => {});
