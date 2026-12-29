@@ -981,7 +981,7 @@ function listenAll(){
   }
   if(!listening.stories){
     listening.stories = onSnapshot(query(collection(db, "thee_stories"), orderBy("createdAt"), limitToLast(20)), s => {
-      allStories = s.docs.map(d => ({id:d.id, ...d.data()})); renderStories();
+      allStories = s.docs.map(d => ({id:d.id, ...d.data()})).filter(x=>{let t=x.createdAt?.toMillis?x.createdAt.toMillis():(x.createdAt?.seconds?x.createdAt.seconds*1000:Date.now());return Date.now()-t<86400000}); renderStories();
     }, () => {});
   }
   if(!listening.wishes){
